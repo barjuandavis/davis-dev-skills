@@ -1,0 +1,29 @@
+---
+# project-adapter — the platform seam for davis-dev-skills.
+# Every skill reads this file first and uses its values instead of hardcoding a platform.
+# `setup` fills these in; edit by hand any time your tooling changes.
+vcs: {{VCS}}                         # github | gitlab | plain-git | bitbucket
+vcs_cli: {{VCS_CLI}}                 # gh | glab | git
+tracker: {{TRACKER}}                 # linear | jira | github-issues | gitlab-issues | none
+issue_id_prefix: "{{ISSUE_ID_PREFIX}}"   # used in commit messages + branch names ("" if none)
+default_branch: {{DEFAULT_BRANCH}}
+commit_convention: "{{COMMIT_CONVENTION}}"   # e.g. "<issue-id>: <imperative summary>"
+review_channels:                     # any subset, in priority order
+{{REVIEW_CHANNELS}}
+human_reviewer: {{HUMAN_REVIEWER}}
+model_tier_cheap: {{MODEL_TIER_CHEAP}}     # exploration / grunt / A-to-A work
+model_tier_capable: {{MODEL_TIER_CAPABLE}} # reasoning / design / ambiguity
+gate_command: "{{GATE_COMMAND}}"     # the mechanical commit gate (tests/lint/typecheck)
+context_handoff_threshold: {{CONTEXT_THRESHOLD}}   # fraction of context window (default 0.40)
+mcp_servers: [{{MCP_SERVERS}}]       # informational: names of wired MCP servers
+---
+
+# Project adapter
+
+This file is the seam that keeps the davis-dev-skills workflow platform-agnostic.
+The values above are read by the `orchestrate`, `commit-gate`, `review`, `track`,
+`vcs`, and `handoff` skills. Change your tracker or VCS by editing this file — no skill
+needs rewriting.
+
+If a value is `none` or empty, the skills degrade gracefully (e.g. `tracker: none`
+drops issue-state steps and reviews via PR + interactive checkpoint instead).

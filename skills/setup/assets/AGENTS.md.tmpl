@@ -1,0 +1,43 @@
+# {{PROJECT_NAME}} — agent operating charter
+
+Operating rules for any AI agent working in this repo. Kept deliberately short so it
+costs little every session; depth lives in the installed skills, loaded on demand.
+
+**Read first, every session:** this file, then `memory/MEMORY.md`, then `project-adapter.md`.
+
+## How work runs (orchestration)
+- Follow the **orchestrate** skill. Delegate token-heavy, parallel, or uncertain work to
+  subagents; do trivial, deterministic edits inline. Keep the lead agent's context clean.
+- Pick the subagent model by tier: cheap tier (`model_tier_cheap`) for exploration and
+  grunt work, capable tier (`model_tier_capable`) for reasoning and design. Never below
+  the cheap tier for real work.
+- Watch context. At `context_handoff_threshold` (default 40%), invoke **handoff** —
+  write `HANDOFF.md`, commit, and hand to a fresh session. Applies to lead and subagents.
+
+## How code gets written
+- Everything is written under **ponytail** discipline: the laziest solution that actually
+  works. Reuse before adding; stdlib/native before dependencies; delete before extend.
+
+## No commit without a gate
+- Follow **commit-gate** before every commit that touches source: the git pre-commit hook
+  runs `gate_command`; review the staged diff (`git diff --cached`) for anything you did
+  not intend; and judge the change end-to-end (`verify`). Commit only on a "safe" verdict.
+
+## Human review layer
+- Follow **review**. Active channels for this project: see `review_channels` in the
+  adapter. Surface finished-but-unverified work to the human (`human_reviewer`) through
+  those channels and let them sign off before it is considered done.
+
+## Tracking & version control
+- Track work with the **track** skill and record code with the **vcs** skill; both read
+  the adapter for the actual platform (tracker `{{TRACKER}}`, VCS `{{VCS}}`).
+- One issue = one executable job. Commit messages follow `commit_convention`. The agent
+  owns issue-state transitions to their correct final state — never leave finished work
+  in an un-moved state.
+
+## Memory
+- Durable facts live in-repo via the **memory** skill (`memory/` + `MEMORY.md` index).
+  Persist non-obvious decisions and lessons; don't restate what the code or history shows.
+
+## Project-specific notes
+{{PROJECT_NOTES}}
