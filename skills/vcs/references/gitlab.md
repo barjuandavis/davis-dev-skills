@@ -1,6 +1,6 @@
 # GitLab — `glab`
 
-Concrete commands for `vcs: gitlab`, `vcs_cli: glab`. Read `../SKILL.md` for the
+Concrete commands for `vcs: gitlab`, `vcs_cli: glab`. Read `SKILL.md` for the
 neutral standard; this file is the command layer only. Assumes `glab auth status`
 is already authenticated. GitLab calls them **merge requests (MRs)**.
 

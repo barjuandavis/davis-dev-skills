@@ -1,115 +1,125 @@
 ---
 name: review
 description: >
-  The human review layer. Gets a person to sign off on finished work through one of
-  three channels (tracker In Review + @mention, a PR they approve, or an in-session
-  checkpoint), selected per project by the adapter. Use whenever work is implemented
-  and self-verified but a human must approve it, or BEFORE any irreversible / outward-
-  facing step (commit to the default branch, push, deploy, destructive or ambiguous
-  change). Defines what to surface to the human and what blocks on their sign-off.
+  Two-layer review standard: Layer 1 pre-human independent agent review (read-only code
+  reviewer + design/accessibility and two-way UX copy reviewers, bounded 2-3 rounds) and
+  Layer 2 human sign-off (tracker-in-review, pr-review / deploy-preview / CMS staging,
+  and interactive-checkpoint with strict per-action consent). Use before presenting
+  finished work, before any outward action (push, merge, deploy, publish, migrate, bulk
+  tracker write, account switch), and whenever reporting outcomes or executing delegated
+  merges.
 license: MIT
 ---
 
-# review — the human review layer
+# review — two-layer review & per-action consent
 
-The agent's job ends at **implemented + self-verified**, not at "done". A human owns the
-final sign-off. This skill routes finished-but-unapproved work to that human and blocks on
-their answer. **The agent never self-signs-off work that a human must approve.**
+The agent's job ends at **implemented + gated + agent-reviewed**, not at "done". A human
+owns final sign-off and every outward action. **Never self-sign-off work a human must
+approve, and never treat approval for one action as approval for another.**
 
-This is the check *on top of* the machine check. **commit-gate** is the agent's own gate
-(`gate_command` + staged-diff review + a judged `verify`) — it proves the change is
-mechanically safe. `review` is the human's judgement on top: intent, taste, risk, "is this
-the right change at all". A green gate is a precondition for review, never a substitute.
+Read `project-adapter.md` first for `review_channels`, `human_reviewer`,
+`outward_actions_need_yes`, `roles`, `tracker`, and `vcs`.
 
-## First: read the adapter
+---
 
-Read `project-adapter.md` at the project root. It selects your channels and reviewer:
+## Layer 1 — Pre-human independent agent review (before human eyes)
 
-- `review_channels` — the enabled channels, in priority order. Use the first one that fits.
-- `human_reviewer` — who to @mention / request review from / ask.
-- `tracker`, `vcs`, `vcs_cli`, `default_branch` — decide which channels are even possible.
+Green unit tests prove shape, not correctness. Before surfacing non-trivial work to the
+human (or before pushing a wave), run **independent, read-only subagent review** on the
+raw diff and spec — never feeding the builder's self-justification into the reviewer:
 
-If a channel's dependency is missing (`tracker: none`, or no PR-capable VCS), skip it and
-fall to the next enabled channel. **interactive-checkpoint always works** — it is the
-universal fallback and needs no external tool.
+1. **Code / security / guard review (`roles.reviewer_code`):** checks logic bugs, race
+   conditions, auth/permission boundaries, regressions, data-loss hazards, and spec drift.
+2. **Design & UX copy review (`roles.reviewer_ux`, for user-facing changes):**
+   - Visual/layout/accessibility critique (contrast, empty states, light/dark themes,
+     overflow, keyboard/focus, plus any project UI-craft audit skill referenced by name).
+   - **Two-way copy check:** new wording is PRESENT *and* old/banned wording is ABSENT
+     across every touched surface.
+3. **Non-code deliverables** (client decks, spreadsheets, SoWs): run a read-only critique
+   checking arithmetic, primary-source grounding, internal-note leakage, and format fit.
 
-## The core principle
+**Bounds & calibration:**
+- **Cap at 2–3 review rounds.** After **2 rejections**, escalate the builder tier per
+  **`orchestrate`**; on round 3, the reviewer fixes remaining small issues directly.
+- **Scale to artifact class:** full multi-lens review for production code, migrations,
+  and client deliverables; lightweight single-pass check (or skip) for throwaway local
+  prototypes.
 
-Finished-but-unverified work is **surfaced through a channel, never silently marked done.**
-Moving an issue to a terminal "Done" state, merging your own PR, or committing an
-outward-facing change without a human is self-signing-off — don't. Hand it to the human and
-wait. The one thing you may close yourself is work with no external effect that the gate
-fully covers (e.g. an internal refactor on a branch already under PR review).
+---
 
-## What to surface (all channels)
+## Layer 2 — Human review & strict per-action consent
 
-Give the human a decision, not a diff. A tight summary:
+### Per-action consent (hard rule)
+Every item in `outward_actions_need_yes` requires an **explicit yes for that specific
+action**. Never bundle unasked actions:
 
-1. **What changed** — 1–3 sentences on the change and why. Link the issue / branch / PR.
-2. **What you verified** — the gate result and how you exercised it (what `verify` drove,
-   what you observed). Concrete, not "tests pass".
-3. **What's uncertain** — anything you guessed, a deviation from spec, a risk, a follow-up.
-   Say it plainly; this is what the human is actually there to judge.
+- `"commit"` ≠ `"push"` ≠ `"merge"` ≠ `"deploy"` ≠ `"publish"` ≠ `"migrate"`.
+- **Checkpoints required BEFORE:**
+  - committing to or pushing `default_branch` / any shared remote;
+  - publishing (deploy, CDN/package release, CMS live publish, public Artifact/link);
+  - merging PRs;
+  - running hosted DB/data migrations or destructive deletes/history rewrites;
+  - **bulk tracker mutations** (>3 issues, or status/cycle rewrites — **draft first**);
+  - switching to or acting on a **different account or cloud org**;
+  - any ambiguous or high-stakes departure from spec.
+- **Auto-invalidation:** if a new anomaly appears after an upfront approval (failed check,
+  missing test/CDN step, unexpected diff), **prior approval is invalidated** — stop and
+  re-confirm.
+- **Proceed without a checkpoint** for reversible, in-scope local work (feature-branch
+  edits, local commits behind a gate, read-only recon).
 
-No file dumps, no pasted logs, no restating the diff line by line. If it's longer than a
-short paragraph plus bullets, it's too long.
+### Draft-first rule (planning, grooming & client copy)
+For backlog grooming, transcript-to-issues intake, bulk tracker updates, or client-facing
+copy: present **one structured table or draft first** and write external systems **only
+after explicit confirmation**.
 
-## The three channels
+### Use the structured question tool
+Whenever asking the human to decide or approve, use the harness's structured question
+tool (batched cleanly up front, especially before AFK work) instead of burying questions
+in prose.
 
-### 1. tracker-in-review — *needs a tracker*
+---
 
-Use after work is implemented and self-verified and a tracked issue exists. Move the issue
-to its **In Review** state and @mention `human_reviewer` with the surface summary above. The
-**human** moves In Review → Done after sign-off; you never make that final transition.
+## What to surface (standardized wrap report)
 
-Delegate the actual tracker mechanics — state names, how to comment/@mention, per-platform
-quirks — to the **track** skill (which reads `tracker` from the adapter). Your job here is
-the *policy*: what lands in In Review, and that a human owns the last step.
+Give the human a decision, not a diff dump. Use plain language and this structure:
 
-If `tracker: none`, this channel is unavailable → fall to pr-review, else
-interactive-checkpoint.
+1. **Why / What / Where / Next:**
+   - **Why:** goal/trigger in 1 line.
+   - **What:** concrete outcome + clickable issue/PR/deploy links (with a **Project**
+     column in any issue table).
+   - **Where:** branch, PR, preview URL, or CMS staging release.
+   - **Next:** clear next step.
+2. **Strict action split:** separate **Done**, **Needs your action**, and **Needs nothing
+   from you** so the human knows immediately whether they are blocking anything.
+3. **What I did not prove:** honest list of checks not run or requiring human eyes (e.g.
+   visual dark/light check, flaky test name, untested money/live action).
+4. **Calls you may want to overturn:** numbered list of judgment calls or minor spec
+   deviations you made so the human can say `"overturn #2"` effortlessly.
 
-### 2. pr-review — *needs a PR-capable VCS; works with no tracker*
+---
 
-Use when the deliverable is a diff a human should approve, especially with `tracker: none`.
-Land the work on a branch, open a PR against `default_branch`, and request
-`human_reviewer`'s review with the surface summary as the PR description. The human approves
-(and typically merges) the diff. **Don't self-approve or merge your own PR** unless the human
-has explicitly delegated the merge.
+## The three human review channels
 
-Delegate branch/commit/PR mechanics — naming, `vcs_cli` commands, staged-diff hygiene — to
-the **vcs** skill. Pair with tracker-in-review when both are enabled: PR for the diff, the
-issue link for tracking.
+Pick the highest-priority enabled channel in `review_channels` (combine when both apply):
 
-### 3. interactive-checkpoint — *always available*
+1. **`tracker-in-review`** (*needs a tracker*): move issue to In Review and @mention
+   `human_reviewer` via **`track`**. The human moves In Review → Done.
+2. **`pr-review`** (*needs forge, deploy preview, or CMS staging*): open a PR via
+   **`vcs`** (or point directly to the deploy preview / CMS migration release when the
+   deliverable is UI or content — review on the surface the human actually judges). Never
+   self-approve or self-merge.
+3. **`interactive-checkpoint`** (*always available*): pause in-session with the structured
+   question tool and wait for explicit per-action authorization.
 
-Pause in-session and ask `human_reviewer` **before** an irreversible or outward-facing step,
-then wait for an explicit answer. This needs no external tool and is the fallback when the
-others are unavailable.
+---
 
-**Checkpoint before:**
+## Delegated merges & human QA escape hatch
 
-- committing to / pushing the `default_branch`;
-- pushing to a shared remote, publishing, or deploying;
-- any destructive or hard-to-undo op (history rewrite, data/file deletion, migrations);
-- a change that is ambiguous, high-stakes, or departs from what was asked / from spec.
-
-**Proceed without a checkpoint for** reversible, in-scope, self-contained work: edits on a
-feature branch, local commits behind a gate, anything a later PR or In Review will still
-catch. Don't checkpoint on trivia — a checkpoint on every edit trains the human to rubber-
-stamp. Reserve it for the genuine forks.
-
-When you checkpoint, present the surface summary and the specific decision, then stop. Do not
-proceed on silence or assumed consent — only an explicit human go-ahead (or the permission
-system) authorizes the step.
-
-## How it composes with the loop
-
-- **commit-gate** runs first and is mechanical: no green gate, nothing to review.
-- Pick the **highest-priority enabled channel** that fits the work; combine
-  tracker-in-review + pr-review when both apply (diff approved via PR, state tracked on the
-  issue). interactive-checkpoint overlays them for the irreversible moments.
-- Reference sibling skills by name — **track** for tracker mechanics, **vcs** for PR/branch
-  mechanics, **commit-gate** for the self-check. This skill owns the *policy*; they own the
-  *how*.
-- If review surfaces changes the human wants, loop back through the gate before re-surfacing.
+- **Delegated merges (`"merge accordingly"` / `"migrate and merge"`):** authorizes **only**
+  this session's scoped PRs (never unrelated or Dependabot PRs). Verify CI is green, run
+  migrations before merge via **`release`**, and merge stacked PRs bottom-up.
+- **Human QA escape hatch:** if the human explicitly says `"I've QA'd it"` / `"no need
+  for QA"`, stop machine QA immediately and record `"human-verified"` in the wrap.
+- If review surfaces requested changes, loop back through **`commit-gate`** before
+  re-surfacing.

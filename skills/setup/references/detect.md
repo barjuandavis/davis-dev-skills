@@ -1,53 +1,59 @@
 # setup — detection reference
 
-Detail for step 1 (DETECT). Run `scripts/detect.sh [dir]` first — it emits `key=value`
+Detail for Step 1 (DETECT). Run `scripts/detect.sh [dir]` first — it emits `key=value`
 lines and does everything below mechanically. Read this only to interpret ambiguous output
-or when the script can't run (no POSIX sh). The script is **read-only**; trust but verify.
+or when POSIX `sh` is unavailable. The script is **read-only**.
 
 ## New vs existing project
 - **New** = no `.git` (or empty repo) AND no `AGENTS.md`/`CLAUDE.md` AND no `memory/`.
-  Create everything fresh, no diff/confirmation gauntlet needed (still show the plan).
 - **Existing** = any of `git_repo=yes`, `has_agents_md=yes`, `has_claude_md=yes`,
-  `has_memory=yes`, `has_adapter=yes`. Switch to MERGE mode — see `references/merge.md`.
+  `has_memory=yes`, `has_adapter=yes`. Switch to MERGE mode (`references/merge.md`).
 
-## VCS
+## Profile detection
+- **`code`** — app/library source code in git with a build/test/lint manifest.
+- **`cms`** — git repo tracks ops docs/specs/scripts, while the live runtime is an
+  external CMS (e.g. Webflow, Prismic, Sanity studio) with its own staging/publish step.
+- **`non-git`** — no `.git` folder (or pure client deliverables: decks, SoWs, research,
+  spreadsheets). Skip git hooks and PR ceremony; enable deliverable verification gates.
+
+## VCS & identity
 Map from `git remote get-url origin`:
 
 | remote host | `vcs` | `vcs_cli` | note |
 |---|---|---|---|
-| github.com | github | gh | needs `gh_available=yes` for PR flow; else fall back to web PRs |
-| gitlab.* | gitlab | glab | needs `glab_available=yes`; else web MRs |
-| bitbucket.* | bitbucket | git | no first-class CLI; PRs via web |
-| none / local only | plain-git | git | `review_channels` should include `interactive-checkpoint` |
+| github.com | github | gh | check `gh_active_account` against expected `vcs_account` |
+| gitlab.* | gitlab | glab | check active `glab` user against expected org |
+| bitbucket.* | bitbucket | git | PRs via web |
+| local repo, no remote | plain-git | git | include `interactive-checkpoint` |
+| `git_repo=no` | none | none | set `profile: non-git` |
 
-`default_branch` = current `git symbolic-ref` (fallback `main`). If the CLI the host
-implies isn't installed, keep the `vcs` value but tell the human the PR step needs the CLI
-or a browser.
+Also inspect `git_user_email` and `core_hooks_path` — cloned repos often inherit a global
+work email on a personal project (or vice versa) and leave `.githooks/` unwired.
 
-## Stack → `gate_command`
-Infer the mechanical gate from the manifest. The script guesses; confirm with the human
-because projects wire scripts idiosyncratically.
+## Stack → `gate_fast_command` vs `gate_full_command`
+Infer the fast mechanical gate from the manifest; confirm with the human:
 
-| manifest | stack | typical gate |
+| manifest | stack | typical `gate_fast_command` |
 |---|---|---|
-| `package.json` | node | chain of the present scripts: `npm test`, `npm run lint`, `npm run typecheck` |
-| `pyproject.toml`/`setup.cfg`/`tox.ini` | python | `ruff check . && pytest -q` (or just `pytest -q`) |
+| `package.json` | node | chain of `typecheck`, `lint`, fast unit tests (check if `gate:fast` exists) |
+| `pyproject.toml`/`setup.cfg` | python | `ruff check . && pytest -q` |
 | `go.mod` | go | `go vet ./... && go test ./...` |
 | `Cargo.toml` | rust | `cargo clippy -- -D warnings && cargo test` |
 | `Gemfile` | ruby | `bundle exec rspec` |
-| `pom.xml` | java | `mvn -q verify` |
-| `build.gradle` | java | `./gradlew check` |
-| none detected | — | ask the human; leave `gate_command` empty → hook becomes a no-op |
+| `pom.xml` / `build.gradle` | java | `mvn -q test` / `./gradlew test` |
+| none detected | — | leave blank (hook self-skips); use CMS/deliverable verify recipes |
 
-Keep the gate **fast and deterministic** (unit tests + lint + typecheck). Never put deploys,
-e2e suites, or anything network-flaky in the pre-commit gate — those belong in CI.
+Keep `gate_fast_command` fast and deterministic (seconds, no browser/DB lock). Put heavy
+E2E, DB-backed suites, and full production builds in `gate_full_command` (run serially
+once per wave/PR). Verify a detected test script actually runs tests — a `test` command
+that exits 0 with 0 test files checks nothing.
 
 ## Tracker — you must ASK
-No reliable local signal. Prompt the human (linear | jira | github-issues | gitlab-issues
-| none). Heuristic nudges only: an existing `.linear`/Linear refs, `github-issues` is the
-zero-setup default when `vcs=github`. On `none`, drop `issue_id_prefix`, strip
-`tracker-in-review` from `review_channels`, and set `commit_convention` without an id.
+Prompt the human (`linear | jira | github-issues | gitlab-issues | war-room | none`) and
+ask for all `tracker_projects` that belong to this workspace. On `none`, drop
+`issue_id_prefix`, strip `tracker-in-review` from `review_channels`, and create
+`HANDOFF.md`.
 
 ## Existing MCP
-If `has_mcp=yes`, the script lists server **names** from `.mcp.json`. Never open `.env` or
-any secrets file. Present the existing names; in step 5 only add missing entries.
+If `has_mcp=yes`, list server **names** only from `.mcp.json`. Never open `.env` or
+print secret values. Flag any plaintext key found in `.mcp.json` immediately.

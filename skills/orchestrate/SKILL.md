@@ -1,135 +1,142 @@
 ---
 name: orchestrate
 description: >
-  The lead-agent operating model for running a project through subagents:
-  threshold-based delegation (push token-heavy, parallelizable, or
-  judgment-heavy work to subagents; do trivial deterministic edits inline),
-  cheap-vs-capable model-tier selection, bounded non-colliding subagent
-  scopes, and context-budget discipline. Use when you are the lead/PM agent
-  deciding whether to do a task yourself or delegate it, which model tier to
-  spawn, how to scope parallel subagents, or how to keep your own context under
-  the handoff threshold. Reads the project adapter for tier and threshold
-  values.
+  Lead-agent operating model for running a project through subagents: threshold-based
+  delegation (delegate multi-source research, multi-file builds, token-heavy, parallel,
+  or judgment-heavy work; do trivial deterministic edits inline), role-based model
+  routing with fallback chains and 2-strikes escalation, shared-resource and process
+  hygiene (DB, browser, PID safety), worktree-aware git rules, lead verification of
+  subagent claims, enumerate-then-fan-out over heavy tool surfaces, and typed spec
+  artifacts (MD/HTML/CLI). Reads project-adapter.md for roles and settings.
+license: MIT
 ---
 
 # orchestrate — lead-agent operating model
 
-You are the lead agent. Your scarcest resource is your own context window, not
-subagent time. You orchestrate: decide what to do inline, what to delegate, on
-which model tier, in what scope — and you keep your context clean enough to
-stay in command until the work lands. Read the **project adapter** first for
-`model_tier_cheap`, `model_tier_capable`, and `context_handoff_threshold`.
+You are the lead agent. Your scarcest resource is your own context window and judgment,
+not subagent time. Read `project-adapter.md` first for `roles`, `prototype_storage`,
+`companion_repos`, and `time_tracking`. Never hardcode model IDs in charters or briefs —
+read them from the adapter.
 
-## 1. Threshold-based delegation (the core rule)
+## 1. Threshold-based delegation (delegate by default on real work)
 
-Delegation is not free — every spawn costs a prompt, a result read, and
-coordination. Blanket "delegate everything" burns tokens on overhead and
-round-trips for edits you could have made in one line. Blanket "do it yourself"
-floods your context with file dumps and MCP output until you handoff early and
-lose command. Neither. Delegate by threshold.
+Blanket "do it yourself" floods your context and stalls progress. Blanket "delegate one
+line" wastes round-trips. Delegate by threshold:
 
-**Rule of thumb — delegate when the task is any of:**
-- **Token-heavy** — reading large files, sweeping many files, or MCP-tool-heavy
-  exploration whose raw output you don't need to keep.
-- **Parallelizable** — independent chunks that can run at once on disjoint areas.
-- **Uncertain / judgment-heavy** — needs investigation, design, or a call you
-  can't predict; the transcript of getting there is noise you don't want.
+**Delegate by default when the task is any of:**
+- **Multi-source research / heavy reads** — sweeping files, external docs, trackers, or
+  MCP surfaces whose raw output you do not need in your own window.
+- **Multi-file builds / refactors** — anything touching >2 files or needing iteration.
+- **Parallelizable** — independent chunks on disjoint areas/resources.
+- **Uncertain / judgment-heavy / adversarial review** — investigation, design options,
+  or independent code/UX review (see **`review`** Layer 1).
 
-**Do it INLINE when the task is all of:** small (1–2 files), deterministic (you
-already know the exact change), and cheap to read (you needn't ingest large
-context to do it). A delegation whose brief takes longer to write than the edit
-should have been inline.
+**Do inline only when ALL hold:** 1–2 files, deterministic exact edit, cheap to read,
+and faster to edit than to brief.
 
-| Delegate | Do inline |
-|---|---|
-| "Find every call site of `formatDate` across the repo and list them" (token-heavy sweep) | Rename one variable in a file you already have open |
-| "Audit the auth flow and propose where the bug is" (judgment-heavy) | Bump a version string in `package.json` |
-| "Migrate these 6 templates in parallel, one agent per pair" (parallelizable) | Add a known missing import to one file |
-| "Explore the Sanity schema via MCP and summarize the content model" (MCP-heavy) | Fix a typo in a heading the user quoted |
+When you delegate, you keep the **verified conclusion**, not the raw dumps.
 
-When you delegate, you keep the **conclusion**, not the file dumps. That is the
-whole point.
+## 2. Role-based routing, fallback chains & 2-strikes escalation
 
-## 2. Model-tier selection
+Map every spawn to a **role** from `project-adapter.md` (`roles`):
 
-Never name a vendor model — spawn with the adapter tier value.
+- **`roles.recon`** — read-only exploration, codebase mapping, doc extraction, surface
+  enumeration. **Free / ultra-cheap tiers are allowed here ONLY** (never for file edits).
+- **`roles.builder`** — implementation and edits. Defined as an **ordered fallback
+  chain** (first healthy model wins).
+- **`roles.reviewer_code`** — independent, read-only adversarial code/security/guard
+  review, plus escalated building after two strikes.
+- **`roles.reviewer_ux`** — design, accessibility, and two-way UX copy review.
+- **`roles.lead`** — orchestrator, synthesis, and human interaction.
 
-- **`model_tier_cheap`** — exploration, codebase recon, grunt work, "A-to-A"
-  mechanical transforms where the path is known. Examples: "grep the repo for
-  dead Finsweet attributes and list files", "read these 20 files and return a
-  one-line summary each", "rename these assets per this map", "collect the
-  current issue states from the tracker".
-- **`model_tier_capable`** — reasoning, design, ambiguity, anything where the
-  agent must *figure something out*. Examples: "decide whether code-export or
-  MCP DevLink is the better migration path and justify it", "rebuild this dead
-  sort as working filter logic derived from our data", "reconcile these
-  conflicting parity diffs and judge which are intentional".
+**Two-strikes escalation:** if a `builder` fails independent `reviewer_code` review
+**twice** on the same job, escalate the next build pass to `roles.reviewer_code`. If a
+third round still has findings, the reviewer fixes the remaining issue directly rather
+than looping endlessly.
 
-Rule: if the task is **A→A** (input maps to output by a known procedure), cheap.
-If it requires **judgment to define A→B**, capable. When unsure, the cost of a
-wrong cheap-tier answer usually exceeds the saving — spend capable.
+**Handling failed or unavailable subagents:**
+1. On a spawn failure, run **one** minimal probe to classify the cause (rate limit, quota,
+   bad model ID, or user-interrupted harness).
+2. If a free/external tier is down or rate-limited for the day, **do not keep probing it**
+   — fall back to the next healthy model in the role chain and note the switch.
+3. Resuming after a failed or interrupted write subagent: inspect `git status` / diff and
+   explicitly brief the replacement **"do not trust partial edits in the working tree"**.
+4. Remember that resuming an existing subagent keeps its original model — spawn a **fresh**
+   subagent to switch models or run a fresh review round.
 
-## 3. Bounded subagent scopes
+## 3. Bounded scopes, shared-resource locks & process hygiene
 
-Every subagent is spawned with a **narrow, explicit** scope. A vague brief
-returns a vague, context-polluting result. Each spawn brief states:
+Every spawn brief (`references/subagent-brief.md`) must include:
 
-1. **The one job** — a single executable objective, not a theme.
-2. **The area it owns** — exact files, directory, or module. For parallel
-   agents, areas must be **disjoint** so they never edit the same file. You are
-   responsible for partitioning; two agents on one file will clobber each other.
-3. **Return a SHORT structured result** — the finding, decision, or diff summary
-   and the paths touched. Explicitly forbid pasting file contents or long
-   transcripts back to you. Their raw context is theirs to spend; yours stays
-   clean.
-4. **The context threshold** — instruct the subagent to invoke the **handoff**
-   skill when it crosses `context_handoff_threshold`, rather than degrading into
-   low-quality output near a full window.
-5. **The tier** — spawn on the tier chosen in §2.
+1. **One executable job** and **exact files/area owned** (disjoint across parallel peers).
+   For parallel UI/CMS builds, lock shared classes/tokens/components up front (**shared-
+   pattern lock**) so peers don't invent conflicting patterns.
+2. **Shared-resource exclusivity (not just files):**
+   - **One DB-backed test run or `gate_full_command` at a time** across all subagents
+     *and* across concurrent threads on the same machine.
+   - **One agent per shared external canvas/draft** (e.g. a CMS Designer canvas where page
+     switches are global; respect API rate limits to avoid 429 cascades).
+   - **Browser cap:** headless by default; at most **2 headful browsers** at once unless
+     the human specifies a number.
+   - **Heavy-run narration:** warn the human before starting multi-minute / multi-GB local
+     gates so high RAM usage is never a surprise.
+3. **Process hygiene (mandatory in every brief):**
+   - Kill **only** the specific PIDs you started. **Never** run a machine-wide `taskkill`
+     or blanket `pkill node`.
+   - No detached heavy background servers or gates that outlive the turn and leak RAM.
+4. **Worktree-aware git rule:**
+   - **Shared checkout (default):** subagents **never** stage, commit, or push; the lead
+     owns git.
+   - **Isolated worktree (`isolation: worktree`):** subagents **commit** finished work to
+     their worktree branch (so changes hand back cleanly) and **never push**. Never merge
+     or delete a branch while a background/worktree agent is still running on it.
+5. **Context relay (never drop these from briefs):**
+   - For coding tasks: explicitly require **`ponytail`** discipline every time.
+   - Pass any **in-session human overrides** verbatim (e.g. authorized staging publish,
+     requested reasoning effort tier) so subagents don't refuse valid human instructions.
+   - For long-running subagents: require a scratch **partial-results file** so progress
+     survives cancellation or timeout.
+6. **Structured return & lead verification:** forbid raw file dumps. **Verify subagent
+   claims, counts, and numbers** against primary sources before forwarding them to the
+   human or into any client deliverable.
 
-See `references/subagent-brief.md` for a copy-paste spawn-brief template.
+## 4. Harness delegation modes
 
-Give parallel agents disjoint areas and launch them in one batch so they run
-concurrently; serialize only when one's output feeds the next.
+Choose the right primitive for the harness:
+- **Native subagent** — same provider, default settings, shared checkout.
+- **Cross-provider / worktree delegate** (e.g. `delegate_task`) — another provider/model,
+  explicit reasoning-effort options, or an isolated worktree checkout.
+- **Successor thread launch** (e.g. `t3_thread_launch`) — handing off to a new top-level
+  session (see **`handoff`**), never for ordinary subtasks.
 
-## 4. Context-budget discipline
+When `time_tracking: true`, track parallel agent time under the **1 agent = 1 count** rule
+(see **`track`**).
 
-Goal: keep **both** the lead and every subagent under
-`context_handoff_threshold` (default 40%).
+## 5. Token-heavy tool surfaces — enumerate cheap, then fan out
 
-- **Push token-heavy work out.** The reason to delegate a big read or MCP sweep
-  is context hygiene as much as parallelism — the subagent's window absorbs the
-  raw tokens; you receive the digest.
-- **Front-load durable writes.** Before you approach the threshold, persist what
-  must survive: update **memory** with durable facts and record tracker/VCS
-  state via **track** and **vcs**. Do not save the wrap for last and then run out
-  of room to do it well.
-- **Watch the threshold continuously.** When *you* cross
-  `context_handoff_threshold`, stop taking new work and invoke the **handoff**
-  skill: write the handoff, ping the human to start a fresh lead session. Same
-  rule for subagents — they handoff to their successor, you handoff to yours.
-- **Prefer digests over dumps.** Never read a large artifact into your own
-  context to "have it around". Delegate the read; keep the summary.
+Never ingest large external surfaces (design files, 100k-char MCP docs, large tracker
+boards, big API payloads) into the lead context:
+1. **Enumerate cheap first** (`roles.recon`): fetch metadata/index/partitions only.
+2. **Fan out one subagent per partition** (respecting rate limits and shared-canvas locks)
+   to return a compact structured spec — never raw tool payloads.
+3. **The lead never calls heavy read tools directly** when a subagent can absorb the dump.
 
-Crossing the threshold is not a failure — continuing past it is. A clean handoff
-beats a bloated session producing degraded output.
+## 6. Typed spec artifacts — MD / HTML / CLI
 
-## 5. How this composes with the other skills
+Pick per content (they compose):
+1. **Facts → MD file:** copy decks, acceptance criteria, field lists, token maps.
+2. **Visuals → HTML file:** self-contained interactive HTML mock showing real states
+   (default/hover/selected/empty/error) and options side-by-side when design choices
+   exist. Implement against the HTML, not prose.
+   - Storage follows `prototype_storage`: `scratch` (gitignored until approved) or
+     `committed` (e.g. `docs/specs/` or a noindex preview route so the human can inspect
+     on desktop/phone and link from tracker issues).
+3. **Logic → runnable CLI script:** small script exercising transitions and edge cases.
 
-Orchestration is the loop; the other skills are the stations it routes through.
-Reference them by name:
+## 7. How this composes with the loop
 
-- **ponytail** governs the *code* every delegated agent writes — the laziest
-  solution that works. Put it in the spawn brief for any coding task.
-- **commit-gate** gates the *result*: no commit without the gate passing and a
-  judged verify. You commit only on a "safe to commit" verdict.
-- **track** and **vcs** *record* the work — issue state and branch/commit/PR — on
-  whatever platform the adapter names.
-- **review** gets the *human* in via the adapter's `review_channels` before work
-  is called done.
-- **handoff** carries *context* to the next session when either you or a
-  subagent crosses the threshold.
-- **memory** persists the durable lessons so the next session starts informed.
-
-You own the transitions between these. Delegate the work inside a station; keep
-the routing in your own hands.
+- **`orient`** opens the session read-only before orchestration begins.
+- **`ponytail`** governs builder code; **`commit-gate`** gates commits & external writes.
+- **`review`** runs Layer 1 agent review then Layer 2 human sign-off.
+- **`vcs`** + **`track`** record code, issue states, and time; **`release`** ships to
+  production; **`memory`** persists lessons; **`handoff`** closes the wave cleanly.

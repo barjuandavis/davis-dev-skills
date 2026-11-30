@@ -1,53 +1,73 @@
 # verify-playbook — driving a change end-to-end
 
-Read this from **commit-gate step 3** when the smallest real exercise of your change isn't
-obvious, or the change is nontrivial. It expands "drive the real change and judge it" into
-concrete recipes. The `verify` step of **commit-gate** (step 3) owns the general method; this
-is its cheat-sheet for picking and running the smallest exercise.
+Read this from **`commit-gate`** Step 3 when the smallest real exercise isn't obvious, or
+when verifying non-trivial web, integration, CMS, or client-deliverable work.
 
 ## The principle
 
-Structural checks (compile, typecheck, lint, unit tests) prove *shape*. They are blind to:
+Structural checks (compile, typecheck, lint, unit tests) prove *shape*. They miss wired-
+but-inert handlers, 404 assets, SSR/cookie mismatches, OS media-query traps, external
+integration config mismatches, shared-CMS co-travellers, and broken deck layouts. Observe
+**real runtime or rendered behavior** and judge it against intent — picking the smallest
+honest exercise (no token-hungry 20-screenshot sweeps when 1 targeted check proves it).
 
-- a handler that's wired in markup but never fires (dead interaction),
-- a link/route/asset that resolves in dev but 404s in the real path,
-- a regression in a flow no test covers,
-- correct-looking output that is semantically wrong on real data.
+## Two lanes: change vs regression
 
-So the verify step observes **runtime behavior on the real thing** and judges it against intent.
-One honest observation of the change working beats any number of green checks.
-
-## Pick the smallest exercise
-
-Trace the change to the single user-visible or caller-visible effect it produces, then exercise
-exactly that — no more. If you changed a sort function, sort a real list and read the order; you
-don't need the whole page. If you changed one route, load that route, not the whole site.
-
-Bias to the real environment: the actual dev server, the actual CLI, real (or realistic) data.
-A mock reproduces your assumptions, not production's behavior.
+- **Change lane (spec-driven):** judge changed surfaces against acceptance criteria /
+  design spec. Copy/content changes assert **both directions** (new PRESENT, old ABSENT).
+  Interactive work gets behavior assertions, not mere presence checks.
+- **Regression lane (baseline-driven):** compare untouched surfaces against the last
+  known-good state to catch collateral damage from shared components. Track intentional
+  deviations in a ledger and prune after release.
+- **Standing invariants:** scan every surface for banned strings, placeholder leakage
+  (`Lorem ipsum`, `{token}`), and required design tokens.
+- **Aesthetics are human:** visual taste is judged by `human_reviewer` via **`review`**
+  on a real render/preview, never by brittle pixel diffs.
 
 ## Recipes by change type
 
-- **Web route / page** — load the URL in the running app. Confirm it renders, the changed
-  element is present and does its thing. Watch the network panel and server log for 404s, 500s,
-  and console errors — a 200 on the HTML document says nothing about a broken image or script it
-  pulls. (This is the exact class that shipped the broken-image incident: markup fine, asset dead.)
-- **Interactive UI** — perform the actual gesture you touched: click, submit, drag, sort, filter.
-  Watch it happen. A rendered button proves nothing about whether its handler is connected.
-- **API endpoint** — call it (curl / HTTP client / test harness) with realistic input. Inspect
-  the status, body shape, and any side effect (row written, event emitted). Include one edge/error
-  input if the change touches validation.
-- **CLI / command** — run it with real args. Read stdout, exit code, and files it wrote.
-- **Query / migration / schema** — run against real data (a dev copy). Confirm the returned shape
-  and representative values, not just that it executed without error.
-- **Background job / event handler** — trigger the event and confirm the downstream effect landed,
-  not just that the function was called.
-- **Pure function / library** — exercise it with representative inputs including a boundary case;
-  read the actual returns. This is where a `ponytail:` self-check (`demo()` / one `test_*`) doubles
-  as the verify.
+### Code & web
+- **Web route / page:** load the real URL; confirm render + changed behavior; inspect
+  network & server logs for 404s, 500s, and console errors (a 200 HTML doc hides dead
+  images/scripts).
+- **Rendering-mode & cookie matrix (SSR / prerendered / SPA):** when touching analytics,
+  auth, A/B experiments, or headers, test **all three**: cold SSR load, prerendered page
+  load, and client-side SPA navigation — **with cookies already set** (prerendered vs SSR
+  cookie mismatches easily slip past unit tests).
+- **OS & accessibility media queries:** for animations, carousels, or themes, test both
+  default and `prefers-reduced-motion: reduce` (plus day/night themes) — default headless
+  Chrome hides reduced-motion breakages on Windows/macOS.
+- **Interactive UI:** perform the real gesture (click, submit, drag, sort, filter) and
+  observe state change.
+- **API / CLI / query / migration:** call with realistic input + one validation/edge
+  case; inspect status, body, exit code, stdout, and actual DB/file side effects.
+- **External integration preflight:** whenever touching webhooks, Slack, OAuth, email, or
+  third-party APIs, verify the **live integration mode and config** (e.g. HTTP webhooks vs
+  Socket Mode, active org/project, callback URLs) — local mocks cannot catch live config
+  mismatches.
+- **Pure function / library:** exercise boundary inputs; a **`ponytail`** self-check
+  (`demo()` / single `test_*`) doubles as the verify.
+
+### CMS & external sites (`profile: cms`)
+- **Co-traveller scan (before publish):** inspect the shared draft / staging diff across
+  *all* pages/collections to confirm no unintended edits from other work will ride along
+  on publish.
+- **CDN & unpublish cache-bust check:** after publishing or unpublishing, probe live URLs
+  both clean and with a cache-busting query string (`?v=<ts>`) — stale CDN edge caches
+  can return 200 for hours on an unpublished URL or cache an early fallback build.
+
+### Client deliverables (`profile: non-git` — PPTX, PDF, XLSX, SoW, proposals)
+- **Primary-source arithmetic check:** verify every metric, percentage, subtotal, and
+  currency conversion directly against the primary source file (never trust a subagent's
+  summary numbers blindly). Include exchange-rate dates when converting currencies.
+- **Target-format render & page-fit check:** open or render the final file in its target
+  format (e.g. inspect rendered slides/PDF pages) to catch text overflow, clipped tables,
+  and broken layouts.
+- **Client-copy boundary check:** confirm zero internal agency notes, internal repo URLs,
+  unasked placeholders, or wrong-locale spelling leaked into client-facing files.
 
 ## Judge, then verdict
 
-After exercising: state what you observed and whether it matches intent. If it matches, step 3 is
-green — return to commit-gate step 4. If it doesn't, or you could not drive it, that's a
-"not safe" verdict — fix and re-gate. Never upgrade "I couldn't test it" into "it's probably fine."
+State plainly what you observed and whether it matches intent. Any gap or untested surface
+must be reported under **`What I did not prove`** — never upgrade *"couldn't test"* into
+*"probably fine"*.

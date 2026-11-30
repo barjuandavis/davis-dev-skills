@@ -2,55 +2,56 @@
 
 Concrete commands. Neutral standard is in `SKILL.md`. GitHub Issues has **no native
 "In Review" state** — model board state with a **Project** and/or labels (see below).
-`gh` auth is ambient (`gh auth status`); never pass a token on the command line.
+Run full `gh auth status` first and verify the active account matches `vcs_account`;
+never pass a token on the command line.
 
 ## Create an issue
-```
+```sh
 gh issue create \
   --title "Add data-icp attribute to <body> on marketing pages" \
-  --body-file body.md \        # body = neutral issue template from SKILL.md
+  --body-file body.md \
   --assignee <login> --label tracking
 ```
-`--body-file -` reads stdin. Returns the issue URL/number.
+`--body-file -` reads stdin. Returns the clickable issue URL.
 
 ## Labels & assignment
-```
-gh issue edit <n> --add-label "in-review" --remove-label "in-progress"
+```sh
+gh issue edit <n> --add-label "status:in-review" --remove-label "status:in-progress"
 gh issue edit <n> --add-assignee <login>
 ```
-Create missing labels once: `gh label create in-review --color FBCA04`.
 
 ## Comment + @mention the reviewer
-```
+```sh
 gh issue comment <n> --body "@<login> ready for review — criteria met, commit <sha>."
 ```
-`@login` in the body notifies. Use `human_reviewer`'s GitHub login.
+Use `human_reviewer`'s GitHub login.
 
 ## Close / reopen (Done)
-```
+When closing an issue, **always strip active `status:*` labels** so closed issues do not
+keep stale `status:in-progress` or `status:in-review` tags:
+```sh
+gh issue edit <n> --remove-label "status:in-progress" --remove-label "status:in-review"
 gh issue close <n> --reason completed
 gh issue reopen <n>
 ```
 
 ## Board state — the "In Review" convention
-GitHub has no built-in In-Review status, so pick ONE convention and stay consistent:
-- **Label convention:** a `status:*` label set — `status:in-progress`,
-  `status:in-review`, done = issue **closed**. Simplest; works without Projects.
-- **Projects (v2):** a real board with a Status field.
-  ```
-  gh project item-add <project-number> --owner <org> --url <issue-url>
-  gh project item-edit --id <item-id> --field-id <status-field-id> \
-      --project-id <project-id> --single-select-option-id <in-review-option-id>
-  ```
-  Get field/option ids: `gh project field-list <number> --owner <org>`.
-- **PR linkage (recommended for review):** open a PR whose body says `Closes #<n>`.
-  "In Review" = PR open; merge auto-closes the issue = Done. This dovetails with the
-  **review** skill's `pr-review` channel and the **vcs** skill.
+Pick ONE convention per repo and stay consistent:
+- **Label convention:** `status:in-progress`, `status:in-review`, done = **closed** with
+  all `status:*` labels removed.
+- **Projects (v2):** update the Status field via `gh project item-edit`.
+- **PR linkage (recommended):** open a PR whose body says `Closes #<n>`. `"In Review"` =
+  PR open; merge auto-closes the issue = Done (strip `status:*` labels after close).
+
+## Status updates (no native Project Update object)
+GitHub Issues has no first-class Project Update feed. Record session/milestone updates in
+**`docs/updates/YYYY-MM-DD.md`** (using the neutral status-update template from
+`SKILL.md`, linking issues/PRs and naming the next session's first move).
 
 ## Dependencies
-No native blocks/depends. State them in the body's Dependencies section and
-cross-link with `#<number>` (GitHub renders task lists and references).
+State dependencies in the issue body and cross-link with `#<number>`.
 
 ## Wrap-up checklist
-Every touched issue in its true state: closed (Done) or labelled/board-moved to
-in-review with a reviewer @mention (or an open linked PR).
+Every touched issue is closed (with `status:*` labels stripped) or labelled/linked as
+`status:in-review` with a reviewer @mention, and `docs/updates/YYYY-MM-DD.md` reflects
+what shipped if a milestone landed.

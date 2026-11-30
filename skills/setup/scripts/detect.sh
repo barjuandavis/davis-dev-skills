@@ -12,12 +12,14 @@ has()  { [ -e "$1" ] && echo yes || echo no; }
 
 echo "target_dir=$(pwd)"
 
-# --- VCS ---------------------------------------------------------------
+# --- VCS & identity ----------------------------------------------------
 if [ -d .git ] || git rev-parse --git-dir >/dev/null 2>&1; then
   echo "git_repo=yes"
   echo "default_branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo main)"
   REMOTE=$(git remote get-url origin 2>/dev/null || echo "")
   echo "git_remote=$REMOTE"
+  echo "git_user_email=$(git config user.email 2>/dev/null || echo "")"
+  echo "core_hooks_path=$(git config core.hooksPath 2>/dev/null || echo "")"
   case "$REMOTE" in
     *github.com*)    echo "vcs=github";    echo "vcs_cli=gh"  ;;
     *gitlab*)        echo "vcs=gitlab";    echo "vcs_cli=glab";;
@@ -26,9 +28,16 @@ if [ -d .git ] || git rev-parse --git-dir >/dev/null 2>&1; then
     * )              echo "vcs=unknown";   echo "vcs_cli=git" ;;
   esac
 else
-  echo "git_repo=no"; echo "vcs=plain-git"; echo "vcs_cli=git"; echo "default_branch=main"
+  echo "git_repo=no"; echo "vcs=none"; echo "vcs_cli=none"; echo "default_branch=main"
+  echo "git_user_email="; echo "core_hooks_path="
 fi
 echo "gh_available=$(have gh && echo yes || echo no)"
+if have gh; then
+  GH_ACCT=$(gh auth status 2>&1 | grep -E 'Logged in to .* account ' | head -n 1 | sed -E 's/.*account ([^ ]+).*/\1/' || true)
+  echo "gh_active_account=$GH_ACCT"
+else
+  echo "gh_active_account="
+fi
 echo "glab_available=$(have glab && echo yes || echo no)"
 
 # --- Existing scaffold (drives merge-vs-create) ------------------------

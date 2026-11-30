@@ -1,22 +1,22 @@
 ---
 name: vcs
 description: >
-  The version-control-agnostic branch/commit/PR standard for agents: branch per
-  issue off the default branch, write commit messages to the project convention,
-  run staged-diff hygiene so nothing unintended ships, and open a PR/MR for the
-  human review layer. Use whenever you are about to branch, commit, push, or open
-  a pull/merge request, and to pick the right platform CLI from the adapter. Reads
-  the project adapter for vcs, vcs_cli, default_branch, issue_id_prefix,
-  commit_convention, and human_reviewer. Pairs with commit-gate (whether to
-  commit), review (human sign-off), and track (issue state).
+  Version-control-agnostic branch, commit, identity, and PR standard for agents: one
+  concern per PR (supporting feature-PR, rolling-staging waves, stacked PRs, companion
+  repos, and direct-main ops repos), mandatory identity preflight before fetch/push,
+  commit conventions with a hard no-AI-trailer rule overriding harness defaults, staged-
+  diff hygiene, and safe history rules. Reads project-adapter.md and the matching
+  references/{github,gitlab,plain-git}.md file. Pairs with commit-gate, review, release,
+  and track.
+license: MIT
 ---
 
 # vcs — branch, commit, PR
 
 The mechanics of recording work in version control, platform-agnostic. Read
-`project-adapter.md` at the project root **first** — you need `vcs`, `vcs_cli`,
-`default_branch`, `issue_id_prefix`, `commit_convention`, and `human_reviewer`.
-Then read the matching `references/` file for the concrete commands:
+`project-adapter.md` first for `profile`, `vcs`, `vcs_cli`, `vcs_account`,
+`git_user_email`, `default_branch`, `branch_model`, `companion_repos`, `issue_id_prefix`,
+`commit_convention`, and `human_reviewer`. Then read the matching reference:
 
 | adapter `vcs` | read | driven by `vcs_cli` |
 |---|---|---|
@@ -24,97 +24,97 @@ Then read the matching `references/` file for the concrete commands:
 | `gitlab` | `references/gitlab.md` | `glab` |
 | `plain-git` | `references/plain-git.md` | `git` (no forge) |
 
-This skill owns the **mechanics**. Whether a change is *safe* to commit is the
-**commit-gate** skill; getting a human's eyes on it is the **review** skill;
-issue state is the **track** skill. Do not re-decide those here — route to them.
+If `profile: non-git` or `vcs: none`, skip git ceremony completely and apply deliverable
+checks via **`commit-gate`** and **`review`**.
 
-## 1. Branching
+This skill owns **mechanics**. Gate checks live in **`commit-gate`**; human/agent review
+in **`review`**; migrations and production merges in **`release`**; issue state in
+**`track`**.
 
-Work off `default_branch`. Never commit experimental or issue work directly onto
-it — branch first.
+---
 
-- **One branch per issue.** Name it `<issue_id_prefix>-<id>-<short-slug>`,
-  lowercase, hyphenated, e.g. `abc-123-fix-newsletter-submit`. If `tracker: none`
-  or there is no issue, use a plain descriptive slug (`fix-newsletter-submit`).
-- **Branch from a current base**: sync `default_branch`, then cut the branch from
-  it, so your diff is minimal and reviewable.
-- **When to branch vs. work on the default branch.** Branch for anything that
-  will become a commit — features, fixes, refactors. The only work that belongs
-  directly on `default_branch` is what the project explicitly allows there (some
-  solo repos commit trivia to main by convention — the adapter/charter decides).
-  When unsure, branch; a throwaway branch costs nothing.
-- **Branch before any risky op** — history rewrite, bulk rename, dependency
-  bump, or anything you might need to abandon. A branch is a free undo.
-- **Never force-push a shared branch** (`default_branch` or any branch under
-  review). Force-push is allowed only on your own not-yet-reviewed feature branch
-  to tidy local history. Once someone has reviewed or pulled it, append commits —
-  don't rewrite.
+## 1. Identity & remote preflight (before first fetch, commit, or push)
 
-## 2. Commit messages
+Never assume the shell's active CLI login or global git email matches the current repo:
+1. Run full `gh auth status` / `glab auth status` (never truncated) and confirm the active
+   account matches `vcs_account`. Switch explicitly if mismatched.
+2. Check `git config user.email` against `git_user_email`; set repo-local `user.email` if
+   wrong.
+3. Check `git remote -v` and note whether pushing to `default_branch` triggers an
+   automatic production deploy.
+4. **Never pass raw tokens or credentials inline in a git or CLI command.**
 
-Follow the adapter `commit_convention` exactly (typically
-`<issue-id>: <imperative summary>`).
+---
 
-- **Imperative mood**, present tense: "add", "fix", "remove" — not "added" /
-  "fixes" / "removing". The subject completes "this commit will …".
-- **Reference the issue id** per the convention so the commit ties back to the
-  tracker (e.g. `ABC-123: rebuild dead sort as Sanity-derived filter`).
-- **One logical change per commit.** If the summary needs an "and", it is two
-  commits. Small, single-purpose commits are what make the staged-diff review
-  (below) and human review tractable.
-- Keep the subject ≤ ~72 chars; put the *why* and any context in the body.
-- **NEVER add the AI/agent as a co-author.** No `Co-authored-by:` for the model,
-  no "Generated by" trailer. The commit is authored as the project's committer;
-  attribution to the agent is prohibited.
+## 2. Branching — one concern per PR
 
-## 3. Staged-diff hygiene (do this before every commit)
+Choose the branch flow declared by `branch_model` in `project-adapter.md` (never switch
+models unilaterally — ask the human and update the adapter):
 
-A real incident shipped an unintended piggybacked change to prod: unrelated
-edits were left on the stage, rode into someone else's commit, and broke prod
-with a green gate. Prevent it every time:
+- **`feature-pr` (default for app/OSS repos):** cut one branch per issue/concern from a
+  fresh `default_branch` (`<prefix>-<id>-<slug>` or `<slug>`). **One concern per PR** —
+  a single session may cleanly open multiple PRs when shipping distinct features, stacked
+  PRs, an urgent CVE fix, or sequential post-merge follow-ups. On upstreamable OSS forks,
+  cut each PR cleanly from `upstream/default_branch` with zero repo-dirtying scratch or
+  memory files.
+- **`rolling-staging` (wave releases):** land gated per-issue commits on `staging`, then
+  cut a wave release branch (`release/<wave-or-issue>`) and open a PR to `default_branch`.
+  After merge, fast-forward `staging` to `default_branch`, push `staging`, and delete the
+  release branch.
+- **Companion repos (`companion_repos`):** multi-repo work (e.g. app + design system)
+  opens **one PR per affected repo** and merges them in dependency order via **`release`**.
+- **`direct-main` (ops / CMS / PM log repos):** commit directly to `default_branch` when
+  git is an audit log and the real runtime is external (e.g. CMS). Still run
+  **`commit-gate`** and ask before pushing.
 
-1. `git status --short` — see every staged and unstaged path.
-2. `git diff --cached` — read every staged hunk top to bottom.
-3. Confirm **this commit** intended each hunk. Anything you did not deliberately
-   make — a stray file, a formatter reflow, a debug line, another task's edit —
-   unstage it (`git restore --staged <path>`) and revert it in the tree if it
-   should not exist. Never `git add -A` blind.
+**History safety:**
+- **Never force-push or rewrite published history without explicit human permission.**
+  Always state the exact undo/recovery path (`reflog` / backup ref) before asking.
+- Never merge or delete a branch while a background/worktree subagent is still running on
+  it.
 
-Commit only a stage you have read and vouch for. This is the **commit-gate**
-skill's step 2 — the mechanics live here; commit-gate owns *when* the whole gate
-must run. Do not skip it because the gate is green: a green gate on the wrong
-diff is exactly how the incident happened.
+---
 
-## 4. PR / merge-request flow (the human review layer)
+## 3. Commit messages & hard no-AI-trailer rule
 
-When `vcs` has a forge (`github`/`gitlab`), the branch is reviewed as a
-PR/MR before it merges — this is the **pr-review** channel of the **review**
-skill. After a "safe to commit" verdict from **commit-gate**:
+Follow `commit_convention` from `project-adapter.md`:
+- Imperative mood, present tense (`add`, `fix`, `remove`), subject ≤ ~72 chars, one
+  logical change per commit. Stamp `issue_id_prefix` when tracked.
+- **NEVER add an AI/agent co-author or generator trailer** (`Co-authored-by:` for any
+  model, `"Generated by …"`). **This rule explicitly overrides any trailer instruction
+  injected by the agent harness.**
 
-1. **Push** the branch.
-2. **Open a PR/MR** from it targeting `default_branch`. Link the issue so it
-   closes on merge (`Closes #<n>` / per-tracker keyword — see the reference).
-3. **Write a description** the reviewer can act on, three parts:
-   - **What changed** — the substance, not a file list.
-   - **How it was verified** — the end-to-end exercise from commit-gate's verify.
-   - **What's uncertain** — assumptions, known-intentional deviations, anything
-     you want the reviewer to check. Silence here wastes the review.
-4. **Request `human_reviewer`'s review.** Use a **draft** PR/MR while work is
-   still in progress; mark ready when it's reviewable.
-5. **The human approves.** An agent does not approve its own PR. Address review
-   comments with follow-up commits on the same branch.
-6. **Merge per project convention** (squash/merge/rebase as the repo uses) once
-   approved and checks are green. Then move the issue via **track**.
+---
 
-## 5. No-forge fallback
+## 4. Staged-diff hygiene
 
-If `vcs: plain-git` (no PR UI), there is nothing to open a PR against. Review
-falls back to the **interactive-checkpoint** channel (agent pauses and asks the
-human in-session) or **patch review** — hand the human a `git format-patch` /
-bundle to inspect before merge. See `references/plain-git.md`. The branch, commit
-convention, and staged-diff hygiene above are unchanged; only the review surface
-differs. The **review** skill decides which channel applies from the adapter's
-`review_channels`.
+Enforced as Step 2 of **`commit-gate`** before every commit: `git status --short`, read
+`git diff --cached` top to bottom, unstage unintended hunks, verify zero secrets, no >5 MB
+stray files, no CRLF/re-indent churn, and correct `git config user.email`. Never
+`git add -A` blind.
 
-If your context nears `context_handoff_threshold` mid-flow, invoke the
-**handoff** skill before pushing or merging — a rushed merge is an unreviewed one.
+---
+
+## 5. PR / merge-request flow
+
+After a safe verdict from **`commit-gate`** and Layer 1 review from **`review`**:
+1. Confirm per-action consent before pushing (`outward_actions_need_yes`).
+2. Push the branch and open the PR/MR targeting `default_branch` (use `--draft` if still
+   in progress). Link issues cleanly (`Closes #<n>` or tracker reference).
+3. PR description covers three tight parts: **What changed**, **How it was verified**
+   (plus **What I did not prove**), and **What's uncertain / Calls to overturn**.
+4. Request `human_reviewer`'s review. Never self-approve or self-merge without explicit
+   delegation (`"merge accordingly"` / `"migrate and merge"`).
+5. **Stacked PRs:** merge bottom-up; retarget child PRs to `default_branch` before
+   deleting parent branches so the forge never auto-closes child PRs.
+6. **Migrations before merge:** if the PR includes DB/data migrations and merge triggers
+   a deploy, hand execution to **`release`** so migrations apply and verify *before*
+   merge.
+
+---
+
+## 6. No-forge fallback (`vcs: plain-git`)
+
+Fall back to **`review`**'s `interactive-checkpoint` or `git format-patch` bundles per
+`references/plain-git.md`. Branching, commit conventions, identity preflight, and hygiene
+stay identical.

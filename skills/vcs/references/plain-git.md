@@ -3,7 +3,7 @@
 Concrete commands for `vcs: plain-git`, `vcs_cli: git`. There is **no PR/MR UI**,
 so the human review layer runs through **patch review** or the
 **interactive-checkpoint** channel of the **review** skill, not a web approval.
-Read `../SKILL.md` for the neutral standard.
+Read `SKILL.md` for the neutral standard.
 
 ## Branch
 
