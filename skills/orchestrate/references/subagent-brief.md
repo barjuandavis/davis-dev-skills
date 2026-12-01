@@ -21,7 +21,8 @@ SHARED-PATTERN LOCK / ACTIVE OVERRIDES:
    If resuming a dirty tree, state: "Do NOT trust partial edits already in the tree.">
 
 CODE DISCIPLINE: apply the ponytail skill (laziest working solution; never shortcut UX).
-  # Omit for read-only recon/review jobs.
+  # Omit for read-only recon/review jobs. For frontend/native UI work or reviewer_ux jobs,
+  # also require the impeccable skill (craft-floor before edits; critique/audit for review).
 
 GIT:
   - Shared checkout: do NOT stage, commit, or push. Return your changes to the lead.

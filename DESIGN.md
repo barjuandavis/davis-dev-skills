@@ -1,7 +1,7 @@
 # davis-dev-skills — design contract
 
 This is the **single source of truth** every skill in this repo is authored against.
-If you are writing or editing a skill here, follow this document exactly so the eleven
+If you are writing or editing a skill here, follow this document exactly so the twelve
 skills stay consistent and composable. It is a contract, not a tutorial.
 
 ## What this repo is
@@ -106,7 +106,7 @@ Skills refer to these as *adapter values* (e.g. "use `roles.builder`", "run
   same turn; mark session-only overrides explicitly so they do not become permanent rules.
 - **The human / the reviewer** = adapter `human_reviewer`.
 
-## The eleven skills (fixed names + cross-reference convention)
+## The twelve skills (fixed names + cross-reference convention)
 
 Cross-reference another skill by name in prose: "invoke the **handoff** skill". Never by
 file path.
@@ -124,12 +124,15 @@ file path.
 | `memory` | Durable memory convention across three scopes (user-level cross-project preferences, in-repo `memory/` technical facts, machine-local quirks) — never work state. Same-turn writes on `"record this"`, durable vs session-only tagging, recall verification. |
 | `handoff` | Wave-boundary / session-end handoff: tracker-first when a tracker exists (issue states + hours + Project Update + optional successor thread launch), `HANDOFF.md` only when `tracker: none` or moving uncommitted work across machines; never written on feature branches. |
 | `ponytail` | Laziness/quality discipline (MIT, vendored): the laziest solution that actually works, scoped to builder code, deliverables, and verification calibration — with user-facing UX design explicitly protected from shortcuts. |
+| `impeccable` | Frontend & native UI design vocabulary, craft floor, and critique/audit playbooks (Apache-2.0, curated excerpt of `pbakaus/impeccable` `skill-v4.12.1`): visitor modes, anti-slop bans, steering/refinement moves, and scored UX/technical reviews (`roles.reviewer_ux`). |
 
 ## The closed loop (why the set is complete — goal b)
 
 `setup` scaffolds/migrates → **`orient`** opens every session read-only → `orchestrate`
-runs the lead ↔ subagent loop → builders code under `ponytail` discipline → `commit-gate`
-blocks bad diffs and unverified mutations → `review` runs Layer 1 agent review then Layer 2
+runs the lead ↔ subagent loop → builders code under `ponytail` discipline (and UI work
+under `impeccable` craft floor) → `commit-gate`
+blocks bad diffs and unverified mutations → `review` runs Layer 1 agent review (`reviewer_code`
++ `reviewer_ux` with `impeccable` critique/audit) then Layer 2
 human sign-off with per-action consent → `vcs` + `track` record branches, PRs, issue state,
 and agent time → **`release`** safely sequences migrations, merges, deploys, and parity
 checks → `memory` persists durable lessons across user/repo/machine tiers → `handoff`

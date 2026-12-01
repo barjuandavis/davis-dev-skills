@@ -1,6 +1,6 @@
 # davis-dev-skills — repo operating charter
 
-This repository is the source of the eleven agent-agnostic skills in `skills/`.
+This repository is the source of the twelve agent-agnostic skills in `skills/`.
 Before editing any skill, template, or reference, read `DESIGN.md` — it is the
 non-negotiable contract for frontmatter, token budgets, neutral vocabulary, and
 one-level-deep references.

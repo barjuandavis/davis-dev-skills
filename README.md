@@ -37,7 +37,7 @@ every future session with **`orient`**.
 > package `npx skills@latest` resolved to. The skills themselves are plain, portable
 > `SKILL.md` files and can also be copied into any agent's skills directory by hand.
 
-## The eleven skills
+## The twelve skills
 
 | Skill | What it's for |
 |---|---|
@@ -52,13 +52,17 @@ every future session with **`orient`**.
 | **memory** | Three-tier durable memory (user-level cross-project, in-repo `memory/`, machine-local) — never work state. |
 | **handoff** | Wave-boundary / session-end handoff: tracker-first when a tracker exists (with optional successor thread launch); `HANDOFF.md` only when `tracker: none` or moving uncommitted work. |
 | **ponytail** | Laziness/quality discipline — the simplest solution that works, calibrated across code, deliverables, and verification (never skipping UX craft). |
+| **impeccable** | Frontend & native UI design vocabulary, craft floor, anti-slop bans, steering/polish moves, and scored `critique`/`audit` playbooks (curated excerpt of [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) `skill-v4.12.1`). |
 
 ## How it's built
 
-See [`DESIGN.md`](./DESIGN.md) for the contract all eleven skills follow (adapter schema,
+See [`DESIGN.md`](./DESIGN.md) for the contract all twelve skills follow (adapter schema,
 neutral vocabulary, token rules, and the closed workflow loop). Skills live under
 `skills/<name>/SKILL.md`.
 
 ## License
 
-MIT. `ponytail` is vendored under its own MIT license.
+MIT. `ponytail` is vendored under its own MIT license. `impeccable` is a curated,
+agent-agnostic excerpt derived from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable)
+(`skill-v4.12.1`) under the Apache License 2.0 (see [`skills/impeccable/LICENSE`](./skills/impeccable/LICENSE)
+and [`skills/impeccable/NOTICE.md`](./skills/impeccable/NOTICE.md)).

@@ -46,7 +46,8 @@ Map every spawn to a **role** from `project-adapter.md` (`roles`):
   chain** (first healthy model wins).
 - **`roles.reviewer_code`** — independent, read-only adversarial code/security/guard
   review, plus escalated building after two strikes.
-- **`roles.reviewer_ux`** — design, accessibility, and two-way UX copy review.
+- **`roles.reviewer_ux`** — design, accessibility, and two-way UX copy review (runs
+  **`impeccable`** `critique` / `audit` playbooks).
 - **`roles.lead`** — orchestrator, synthesis, and human interaction.
 
 **Two-strikes escalation:** if a `builder` fails independent `reviewer_code` review
@@ -91,7 +92,8 @@ Every spawn brief (`references/subagent-brief.md`) must include:
      their worktree branch (so changes hand back cleanly) and **never push**. Never merge
      or delete a branch while a background/worktree agent is still running on it.
 5. **Context relay (never drop these from briefs):**
-   - For coding tasks: explicitly require **`ponytail`** discipline every time.
+   - For coding tasks: explicitly require **`ponytail`** discipline every time; for
+     frontend/native UI builds or UX reviews, also require **`impeccable`**.
    - Pass any **in-session human overrides** verbatim (e.g. authorized staging publish,
      requested reasoning effort tier) so subagents don't refuse valid human instructions.
    - For long-running subagents: require a scratch **partial-results file** so progress
@@ -136,7 +138,8 @@ Pick per content (they compose):
 ## 7. How this composes with the loop
 
 - **`orient`** opens the session read-only before orchestration begins.
-- **`ponytail`** governs builder code; **`commit-gate`** gates commits & external writes.
+- **`ponytail`** governs builder code and **`impeccable`** sets the UI craft floor;
+  **`commit-gate`** gates commits & external writes.
 - **`review`** runs Layer 1 agent review then Layer 2 human sign-off.
 - **`vcs`** + **`track`** record code, issue states, and time; **`release`** ships to
   production; **`memory`** persists lessons; **`handoff`** closes the wave cleanly.

@@ -15,8 +15,8 @@ license: MIT
 # setup — install or migrate the workflow
 
 You are installing or migrating the davis-dev-skills operating loop in the current
-project. The other ten skills (`orient`, `orchestrate`, `commit-gate`, `review`,
-`release`, `track`, `vcs`, `memory`, `handoff`, `ponytail`) are already vendored
+project. The other eleven skills (`orient`, `orchestrate`, `commit-gate`, `review`,
+`release`, `track`, `vcs`, `memory`, `handoff`, `ponytail`, `impeccable`) are already vendored
 alongside this one — `setup` writes the platform seam (`project-adapter.md`), canonical
 charter (`AGENTS.md` + thin `CLAUDE.md` pointer), `memory/`, optional `HANDOFF.md`, and
 the portable git pre-commit hook.

@@ -31,10 +31,11 @@ raw diff and spec — never feeding the builder's self-justification into the re
 1. **Code / security / guard review (`roles.reviewer_code`):** checks logic bugs, race
    conditions, auth/permission boundaries, regressions, data-loss hazards, and spec drift.
 2. **Design & UX copy review (`roles.reviewer_ux`, for user-facing changes):**
-   - Visual/layout/accessibility critique (contrast, empty states, light/dark themes,
-     overflow, keyboard/focus, plus any project UI-craft audit skill referenced by name).
-   - **Two-way copy check:** new wording is PRESENT *and* old/banned wording is ABSENT
-     across every touched surface.
+   - Visual/layout/accessibility critique using **`impeccable`** (`critique` / `audit`
+     rubrics and craft-floor checks: contrast, empty states, light/dark themes, overflow,
+     keyboard/focus, anti-slop bans, and native platform conformance when applicable).
+   - **Two-way copy check** (apply **`impeccable`** `clarify` principles): new wording is
+     PRESENT *and* old/banned wording is ABSENT across every touched surface.
 3. **Non-code deliverables** (client decks, spreadsheets, SoWs): run a read-only critique
    checking arithmetic, primary-source grounding, internal-note leakage, and format fit.
 

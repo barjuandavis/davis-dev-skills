@@ -88,8 +88,9 @@ debt; give them in full.)
 
 Never simplify away:
 - **User-facing UX & interaction design:** never ship a `"lazy"` UI shortcut instead of
-  doing the design/options pass properly — if there isn't time now, **queue it properly**
-  as a tracked issue or HTML mock instead of cramming in a hacky dialog.
+  doing the design/options pass properly (hold the **`impeccable`** craft floor) — if
+  there isn't time now, **queue it properly** as a tracked issue or HTML mock instead of
+  cramming in a hacky dialog.
 - **Input validation at trust boundaries, data-loss guards, security, accessibility
   basics, or anything explicitly requested.** If the human insists on the full version,
   build it without re-arguing.
