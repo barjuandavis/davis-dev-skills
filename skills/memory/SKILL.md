@@ -18,7 +18,7 @@ Four stores, four jobs — never mix them:
 |---|---|---|
 | **User-level memory** (harness user/global memory) | Cross-project, all repos for this person | Standing interaction & workflow preferences (question tool, table format, design system, browser defaults, chat language, outward-action rules). **Promote here after the 2nd cross-project repeat** so you never re-teach it. |
 | **Repo `memory/`** (git-versioned at repo root) | One project, travels with the team | Durable non-obvious technical/domain facts, project decisions, feedback with its *Why* and *How to apply*. **Never** OS-specific absolute paths or personal machine quirks. Skip on upstreamable OSS forks where repo cleanliness forbids AI files (use machine/user memory instead). |
-| **Machine memory** (harness local store) | This physical computer only | Local drive mounts (e.g. `I:/` cloud mount vs cloud MCP), multi-account CLI quirks (`gh auth`), machine identifiers, local tool breakages, absolute repo paths. |
+| **Machine memory** (harness local store) | This physical computer only | Local drive mounts (e.g. synced cloud-drive mount vs cloud MCP), multi-account CLI quirks (`gh auth`), machine identifiers, local tool breakages, absolute repo paths. |
 | **The tracker** (`track` skill) | Live work state | Issue status, blockers, mid-flight work, wave progress. **Never** in any memory file. |
 
 Read user-level memory, repo `memory/MEMORY.md`, and machine memory during **`orient`**.

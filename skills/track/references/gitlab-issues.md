@@ -48,5 +48,7 @@ reference `#<iid>`. For merge-request-driven review, open an MR with
 `Closes #<iid>` (ties into the **review** skill's `pr-review` and the **vcs** skill).
 
 ## Wrap-up checklist
-Every touched issue in its true state: closed (Done) or `workflow::in-review` labelled
-with a reviewer @mention (or an open linked MR).
+Every touched issue across all `tracker_projects` is in its true state: closed (`Done`)
+or `workflow::in-review` labelled with a reviewer @mention (or an open linked MR). If
+`time_tracking: true`, record elapsed agent time via `/spend <duration>` quick actions
+(`1 agent = 1 count`).

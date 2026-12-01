@@ -6,7 +6,7 @@ description: >
   clickable tracker links on every issue mention, a Project column on every issue table,
   multi-project reads across tracker_projects, draft-first bulk/transcript mutations,
   strict adapter-tracker locking, and accurate issue-state transitions. Reads
-  project-adapter.md then references/{linear,jira,github-issues,gitlab-issues,war-room}.md.
+  project-adapter.md then references/{linear,jira,github-issues,gitlab-issues,custom-mcp}.md.
 license: MIT
 ---
 
@@ -19,7 +19,7 @@ The neutral standard lives here; **platform commands live in `references/`.** Fi
 - `references/jira.md`
 - `references/github-issues.md`
 - `references/gitlab-issues.md`
-- `references/war-room.md`
+- `references/custom-mcp.md`
 
 **Strict tracker lock:** call **only** the tracker configured in `project-adapter.md`.
 Never query or mutate a different tracker MCP that happens to be connected in the harness.
@@ -114,6 +114,14 @@ Treat time tracking as a standing operational step, never an afterthought:
 Lead with status (`On-track | At-risk | Off-track`), quantify outcomes, never soften risk
 language, link every shipped issue/PR, and name **the exact first move for the next
 session**. Post at wave releases and session end.
+
+### Neutral status-update template
+```markdown
+**Status:** On-track | At-risk | Off-track
+**Shipped:** <bullet list with clickable issue/PR/commit links>
+**In Review / Risks:** <open human checks or concrete blockers, unsoftened>
+**Next session first move:** <single concrete action>
+```
 
 ---
 

@@ -49,7 +49,7 @@ once per wave/PR). Verify a detected test script actually runs tests — a `test
 that exits 0 with 0 test files checks nothing.
 
 ## Tracker — you must ASK
-Prompt the human (`linear | jira | github-issues | gitlab-issues | war-room | none`) and
+Prompt the human (`linear | jira | github-issues | gitlab-issues | custom-mcp | none`) and
 ask for all `tracker_projects` that belong to this workspace. On `none`, drop
 `issue_id_prefix`, strip `tracker-in-review` from `review_channels`, and create
 `HANDOFF.md`.

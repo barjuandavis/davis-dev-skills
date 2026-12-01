@@ -52,6 +52,7 @@ GitHub Issues has no first-class Project Update feed. Record session/milestone u
 State dependencies in the issue body and cross-link with `#<number>`.
 
 ## Wrap-up checklist
-Every touched issue is closed (with `status:*` labels stripped) or labelled/linked as
-`status:in-review` with a reviewer @mention, and `docs/updates/YYYY-MM-DD.md` reflects
-what shipped if a milestone landed.
+Every touched issue across all `tracker_projects` is closed (with `status:*` labels
+stripped) or labelled/linked as `status:in-review` with a reviewer @mention, time is
+logged in comments/update if `time_tracking: true` (`1 agent = 1 count`), and
+`docs/updates/YYYY-MM-DD.md` reflects what shipped if a milestone landed.

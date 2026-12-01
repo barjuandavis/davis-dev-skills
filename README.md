@@ -42,12 +42,12 @@ every future session with **`orient`**.
 | Skill | What it's for |
 |---|---|
 | **setup** | Installer & migrator: detects project, scaffolds canonical `AGENTS.md` + `CLAUDE.md` pointer, `project-adapter.md`, `memory/`, and git hook (merge-safe). |
-| **orient** | Mandatory read-only session-start preflight: syncs repos, verifies VCS/git/MCP identity, reads tracker + memory, checks handoff staleness, asks open questions in one batch. |
+| **orient** | Mandatory read-only session-start preflight (`[handoff] [afk]`): probes any folder, syncs repos, verifies VCS/git/hooks/MCP identity, reads tracker + memory, audits handoffs/inherited rules, maps capabilities, asks open questions in one batch. |
 | **orchestrate** | Lead-agent operating model: role-based routing (`recon`/`builder`/`reviewer`/`lead`) with fallback chains, 2-strikes escalation, resource & process hygiene, worktree-aware git rules, typed specs. |
 | **commit-gate** | No mutation without a gate: two-tier mechanical gate (`gate_fast` + serialized `gate_full`), staged-diff hygiene (secrets/size/CRLF/author), and two-lane verify for code, CMS, and deliverables. |
 | **review** | Two-layer review: Layer 1 pre-human independent agent review (code + design/copy) + Layer 2 human sign-off channels with strict per-action consent and honest wrap-up reports. |
 | **release** | Production release & migration runbook: DDL/data migration safety, emulator rehearsal, `"migrate and merge"` sequencing, stacked/multi-repo merges, post-deploy probes, and index parity. |
-| **track** | Tracker-agnostic issues, project updates, and time tracking (`1 agent = 1 count`), clickable links + Project column, draft-first transcript intake (Linear / Jira / GitHub / GitLab / War Room). |
+| **track** | Tracker-agnostic issues, project updates, and time tracking (`1 agent = 1 count`), clickable links + Project column, draft-first transcript intake (Linear / Jira / GitHub / GitLab / custom MCP). |
 | **vcs** | Version-control-agnostic branch/commit/PR standard (`one concern per PR`, rolling-staging waves, companion repos, direct-main ops repos), identity preflight, no AI trailers. |
 | **memory** | Three-tier durable memory (user-level cross-project, in-repo `memory/`, machine-local) — never work state. |
 | **handoff** | Wave-boundary / session-end handoff: tracker-first when a tracker exists (with optional successor thread launch); `HANDOFF.md` only when `tracker: none` or moving uncommitted work. |

@@ -45,5 +45,5 @@ machine memory, never in repo `memory/`.
   locators) over pixel coordinates; trigger keyboard shortcuts (e.g. Enter) only after a
   real pointer click focuses the element, not JS `.focus()`.
 - **Local drive mounts vs cloud MCPs:** if a machine mounts cloud storage locally (e.g.
-  Google Drive on `I:/`), record that in **machine memory** so agents don't query a
-  wrong-account cloud MCP.
+  a synced Google Drive mount letter), record that in **machine memory** so agents don't
+  query a wrong-account cloud MCP.

@@ -20,8 +20,8 @@ every session starts with **`orient`** and runs through the closed loop below.
 1. Every skill lives at `skills/<name>/SKILL.md`. `name` in frontmatter **must equal the
    folder name** (lowercase, hyphens, no `--`, 1–64 chars).
 2. Frontmatter: `name` + `description` are required. `description` states **what it does
-   AND when to use it**, ≤1024 chars. Optional: `license`, `compatibility`, `metadata`.
-   Do **not** use `allowed-tools` (experimental, unevenly supported).
+   AND when to use it**, ≤1024 chars. Optional: `license`, `compatibility`, `metadata`,
+   `argument-hint`. Do **not** use `allowed-tools` (experimental, unevenly supported).
 3. `SKILL.md` body ≤ ~500 lines / ~5000 tokens. This is a hard token-budget rule — it is
    *why* goal (a) holds. Push depth into `references/*.md` and say explicitly when to read
    them ("read `references/jira.md` when the tracker is Jira").
@@ -50,7 +50,7 @@ git_user_email: ""          # expected commit author email (checked by orient & 
 default_branch: main
 branch_model: feature-pr    # feature-pr | rolling-staging | direct-main
 companion_repos: []         # sibling repos synced/mirrored in lockstep (paths or names)
-tracker: linear             # linear | jira | github-issues | gitlab-issues | war-room | none
+tracker: linear             # linear | jira | github-issues | gitlab-issues | custom-mcp | none
 tracker_projects: []        # all project names/IDs checked during orient & track
 issue_id_prefix: ABC        # used in commit messages + branch names ("" if none)
 commit_convention: "<issue-id>: <imperative summary>"
@@ -114,12 +114,12 @@ file path.
 | Skill | Purpose (one line) |
 |---|---|
 | `setup` | Installer and migrator: detect project, ask minimal questions, write canonical `AGENTS.md` + thin `CLAUDE.md` pointer, `project-adapter.md`, `memory/`, optional `HANDOFF.md`, and git hook. Supports re-run/migrate for tracker swaps, scope expansion, and provider switches. |
-| `orient` | Mandatory read-only session-start preflight: sync primary + companion repos, verify VCS/git/MCP identity, read tracker across all `tracker_projects` and `memory/`, check handoff staleness, output one brief + one batched question dialog, stop until confirmed. |
+| `orient` | Mandatory read-only session-start preflight (`[handoff] [afk]`): probes any folder (with or without git/charter/tracker), syncs primary + companion repos, verifies VCS/git/hooks/MCP identity, reads live tracker across all `tracker_projects` and `memory/`, audits handoff staleness and inherited rules, maps capabilities/browser/harness tools (optional `references/t3-code.md`), outputs one concise brief + one batched question dialog, and stops until confirmed (unless `afk`). |
 | `orchestrate` | Lead-agent operating model: threshold delegation, 4-role model routing with fallback chains and 2-strikes escalation, shared-resource & process hygiene (DB/browser/PID safety), worktree-aware git rules, enumerate-then-fan-out, typed specs (MD/HTML/CLI), lead verification of subagent claims. |
 | `commit-gate` | No mutation without a gate: two-tier mechanical gate (`gate_fast` per commit, serialized `gate_full` per wave), expanded staged-diff hygiene (secrets, size, CRLF, author email), two-lane judged verify extended to CMS publishes and client deliverables. |
 | `review` | Two-layer review model: Layer 1 pre-human independent agent review (code + design/copy, bounded 2–3 rounds) + Layer 2 human sign-off channels, strict per-action consent for outward actions, draft-first mutations, and honest wrap-up reporting. |
 | `release` | Production release and migration runbook: DDL/data migration safety, emulator rehearsal, backup, explicit `"migrate and merge"` order, bottom-up stacked/multi-repo merges, post-deploy probes, CDN/search-index parity, and release changelog. |
-| `track` | Tracker-agnostic issue, project-update, and time-tracking standard (1 agent = 1 count across parallel agents), clickable issue links + Project column, draft-first transcript intake, strict adapter-tracker lock. Platform detail in `references/{linear,jira,github-issues,gitlab-issues,war-room}.md`. |
+| `track` | Tracker-agnostic issue, project-update, and time-tracking standard (1 agent = 1 count across parallel agents), clickable issue links + Project column, draft-first transcript intake, strict adapter-tracker lock. Platform detail in `references/{linear,jira,github-issues,gitlab-issues,custom-mcp}.md`. |
 | `vcs` | Version-control-agnostic branch/commit/PR standard ("one concern per PR" supporting feature-PR, rolling-staging waves, stacked PRs, companion repos, and direct-main ops repos), identity preflight, and no-AI-trailer override. Detail in `references/{github,gitlab,plain-git}.md`. |
 | `memory` | Durable memory convention across three scopes (user-level cross-project preferences, in-repo `memory/` technical facts, machine-local quirks) — never work state. Same-turn writes on `"record this"`, durable vs session-only tagging, recall verification. |
 | `handoff` | Wave-boundary / session-end handoff: tracker-first when a tracker exists (issue states + hours + Project Update + optional successor thread launch), `HANDOFF.md` only when `tracker: none` or moving uncommitted work across machines; never written on feature branches. |

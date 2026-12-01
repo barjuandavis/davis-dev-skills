@@ -54,5 +54,6 @@ Epic (`-P ABC-100` parent on create). Keep the report separate from execution is
 `POST /rest/api/3/issue/{key}/comment`. Auth via env-provided token; never inline it.
 
 ## Wrap-up checklist
-Every touched issue transitioned to its true state (`Done`, or `In Review` +
-reviewer mention). Epic/report updated if the project moved.
+Every touched issue across all `tracker_projects` is transitioned to its true state
+(`Done`, or `In Review` + reviewer mention), worklogs are recorded if `time_tracking:
+true` (`1 agent = 1 count`), and the Epic/report is updated if the project moved.

@@ -32,7 +32,7 @@ Check if `project-adapter.md` already exists at the project root:
 - **Absent:** fresh install (new or existing project). Continue to Step 1.
 - **Present:** enter **Migrate mode**. Ask the human (via the structured question tool)
   what changed:
-  - tracker swap (e.g. Linear → War Room or GitHub Issues),
+  - tracker swap (e.g. Linear → GitHub Issues or custom MCP),
   - scope expansion (new companion repo, extra site, extra tracker project),
   - provider / role-routing change,
   - profile change (`code | cms | non-git`), or
@@ -42,10 +42,10 @@ Check if `project-adapter.md` already exists at the project root:
 
 ## Step 1 — DETECT (mechanical, read-only)
 
-Run the bundled probe (read-only, writes nothing):
+Run the bundled probe from this skill's directory (read-only, writes nothing):
 
 ```sh
-sh skills/setup/scripts/detect.sh .
+sh "<path-to-this-skill>/scripts/detect.sh" .
 ```
 
 It emits `key=value` facts: `git_repo`, `vcs`, `vcs_cli`, `default_branch`,
@@ -66,7 +66,7 @@ structured question tool (batched cleanly):
 
 1. **Profile & branch model:** `code | cms | non-git`; for git repos: `feature-pr |
    rolling-staging | direct-main`. Any `companion_repos` or `parity_surfaces`?
-2. **Tracker & time tracking:** `linear | jira | github-issues | gitlab-issues | war-room |
+2. **Tracker & time tracking:** `linear | jira | github-issues | gitlab-issues | custom-mcp |
    none`, `tracker_projects` list, `issue_id_prefix`, and `time_tracking` (`true | false`;
    default rule when enabled: **1 agent = 1 count**).
 3. **Human reviewer & review channels:** `human_reviewer` plus enabled channels in priority

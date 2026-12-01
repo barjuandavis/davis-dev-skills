@@ -1,9 +1,9 @@
-# Linear (via the Linear MCP: `mcp__linear__*`)
+# Linear (via the Linear MCP)
 
-Concrete commands. The neutral standard is in `SKILL.md`. States: **Todo → In
-Progress → In Review → Done** (plus Backlog/Canceled/Duplicate). Load the MCP tools
-via ToolSearch (`select:mcp__linear__save_issue,mcp__linear__list_issue_statuses,...`)
-if they are deferred.
+Concrete commands. The neutral standard is in `SKILL.md`. States: **Todo → In Progress →
+In Review → Done** (plus Backlog/Canceled/Duplicate). If your harness defers MCP tools,
+load the Linear MCP read/write tools before calling them. Query **every** project in
+`tracker_projects` during **`orient`** and backlog checks.
 
 ## Find the ids you need first
 - Teams: `list_teams` → `teamId`.
@@ -52,4 +52,5 @@ Parent/child: `save_issue(parentId: ...)`.
 
 ## Wrap-up checklist
 Every issue you touched is in its true final state (`Done`, or `In Review` with a
-reviewer @mention). At least one project update posted for the session.
+reviewer @mention), time is logged if `time_tracking: true` (`1 agent = 1 count`), and at
+least one project update is posted for the session.

@@ -9,9 +9,9 @@ vcs_account: "{{VCS_ACCOUNT}}"       # expected CLI login/org (checked by orient
 git_user_email: "{{GIT_USER_EMAIL}}" # expected commit author email (checked by orient & commit-gate)
 default_branch: {{DEFAULT_BRANCH}}
 branch_model: {{BRANCH_MODEL}}       # feature-pr | rolling-staging | direct-main
-companion_repos: [{{COMPANION_REPOS}}]   # sibling repos synced/mirrored in lockstep (paths or names)
-tracker: {{TRACKER}}                 # linear | jira | github-issues | gitlab-issues | war-room | none
-tracker_projects: [{{TRACKER_PROJECTS}}] # all tracker projects checked by orient & track
+companion_repos: {{COMPANION_REPOS}}       # YAML list (e.g. [] or [../design-system]); synced in lockstep
+tracker: {{TRACKER}}                 # linear | jira | github-issues | gitlab-issues | custom-mcp | none
+tracker_projects: {{TRACKER_PROJECTS}}     # YAML list of all tracker projects checked by orient & track
 issue_id_prefix: "{{ISSUE_ID_PREFIX}}"   # used in commit messages + branch names ("" if none)
 commit_convention: "{{COMMIT_CONVENTION}}"   # e.g. "<issue-id>: <imperative summary>"
 time_tracking: {{TIME_TRACKING}}     # true | false (rule: 1 agent = 1 count; 3 parallel = 3x)
@@ -20,14 +20,14 @@ review_channels:                     # any subset, in priority order
 human_reviewer: {{HUMAN_REVIEWER}}
 roles:                               # single source of truth for model routing (never put IDs in AGENTS.md)
   lead: {{ROLE_LEAD}}                #   PM / orchestrator / synthesis
-  recon: [{{ROLE_RECON}}]            #   read-only exploration, doc extraction (free tiers allowed here only)
-  builder: [{{ROLE_BUILDER}}]        #   implementation fallback chain (first healthy model wins)
+  recon: {{ROLE_RECON}}              #   YAML list: read-only exploration, doc extraction (free tiers allowed here only)
+  builder: {{ROLE_BUILDER}}          #   YAML list: implementation fallback chain (first healthy model wins)
   reviewer_code: {{ROLE_REVIEWER_CODE}}  # independent adversarial code/guard review + 2-strikes escalation
   reviewer_ux: {{ROLE_REVIEWER_UX}}      # design, accessibility, and two-way UX copy review
 gate_fast_command: "{{GATE_FAST_COMMAND}}"   # fast check per commit (typecheck/lint/unit)
 gate_full_command: "{{GATE_FULL_COMMAND}}"   # full suite once per wave/PR, serially (e2e/db/build)
 prototype_storage: {{PROTOTYPE_STORAGE}}     # scratch | committed (e.g. docs/specs/)
-parity_surfaces: [{{PARITY_SURFACES}}]       # companion surfaces checked before release (e.g. design-system, search-index)
+parity_surfaces: {{PARITY_SURFACES}}         # YAML list of companion surfaces checked before release (e.g. [])
 outward_actions_need_yes:            # each action requires its own explicit yes
   - push
   - merge
@@ -35,7 +35,7 @@ outward_actions_need_yes:            # each action requires its own explicit yes
   - publish
   - migrate
   - bulk-tracker-write
-mcp_servers: [{{MCP_SERVERS}}]       # informational: names of wired MCP servers
+mcp_servers: {{MCP_SERVERS}}         # YAML list of wired MCP server names (informational, e.g. [])
 ---
 
 # Project adapter

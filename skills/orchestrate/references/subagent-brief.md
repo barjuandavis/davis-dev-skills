@@ -6,7 +6,7 @@ human-authorized action.
 
 ```
 JOB (one executable objective):
-  <e.g. "Implement WR-182 return-to-card fix and add a targeted regression test.">
+  <e.g. "Implement ABC-182 return-to-card fix and add a targeted regression test.">
 
 ROLE & MODEL: <recon | builder | reviewer_code | reviewer_ux>  # from project-adapter.md
   # Include any user-requested reasoning effort tier (e.g. Low / Medium / High).

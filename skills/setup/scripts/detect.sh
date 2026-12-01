@@ -33,7 +33,16 @@ else
 fi
 echo "gh_available=$(have gh && echo yes || echo no)"
 if have gh; then
-  GH_ACCT=$(gh auth status 2>&1 | grep -E 'Logged in to .* account ' | head -n 1 | sed -E 's/.*account ([^ ]+).*/\1/' || true)
+  GH_ACCT=$(gh auth status 2>&1 | awk '
+    /Logged in to .* account / {
+      acct = $0
+      sub(/.*account /, "", acct)
+      sub(/ .*/, "", acct)
+      if (first == "") first = acct
+    }
+    /Active account: true/ && acct != "" { print acct; found = 1; exit }
+    END { if (!found && first != "") print first }
+  ' || true)
   echo "gh_active_account=$GH_ACCT"
 else
   echo "gh_active_account="
@@ -61,7 +70,11 @@ if [ -f package.json ]; then
   T=$(grep -qE '"test"[[:space:]]*:' package.json && echo "npm test" || echo "")
   L=$(grep -qE '"lint"[[:space:]]*:' package.json && echo "npm run lint" || echo "")
   Y=$(grep -qE '"(typecheck|type-check|tsc)"[[:space:]]*:' package.json && echo "npm run typecheck" || echo "")
-  GATE=$(printf '%s\n%s\n%s\n' "$T" "$L" "$Y" | grep -v '^$' | paste -sd '&&' - | sed 's/&&/ \&\& /g')
+  GATE=""
+  for cmd in "$T" "$L" "$Y"; do
+    [ -n "$cmd" ] || continue
+    if [ -n "$GATE" ]; then GATE="$GATE && $cmd"; else GATE="$cmd"; fi
+  done
 elif [ -f pyproject.toml ] || [ -f setup.cfg ] || [ -f tox.ini ]; then
   STACK=python; GATE="pytest -q"
   grep -rqiE 'ruff' pyproject.toml 2>/dev/null && GATE="ruff check . && pytest -q"
