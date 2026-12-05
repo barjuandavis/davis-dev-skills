@@ -22,7 +22,10 @@ recommend redesign or `bolder` instead of smuggling in a replacement.
    1. Broken/blocked tasks, data loss, misleading state, inaccessible paths.
    2. Missing states (`loading`, `empty`, `error`, `success`, `disabled`, permissions).
    3. Flow, hierarchy, responsive, and design-system drift.
-   4. Visual, optical alignment, icon consistency, and motion polish.
+   4. Visual, optical alignment, icon consistency, and motion polish — including smooth
+      state transitions on interactive tabs, filters, or tier/mode switches (gliding
+      indicators and coordinated value/bar updates, never abrupt snaps or conflicting CSS
+      transitions).
    5. Dead code, debug logs, unused styles, and diff cleanup.
 3. **Inspect the full path** across breakpoints and input modes (mouse, keyboard, touch),
    with real/long/missing content, checking console errors, layout shift, contrast, and
@@ -102,9 +105,19 @@ ask before altering factual or legal claims.
 - **Errors (3-part rule):** (1) what failed, (2) why (when known & helpful), (3) how to
   recover or what alternative remains. Never surface raw error codes as the primary message,
   never guess a cause, and never joke around data loss, billing, privacy, or blocked work.
-- **States & i18n:** loading copy names the real operation (never fake progress); success
-  is brief; write complete translatable sentences (never concatenated fragments); align
-  screen-reader accessible names with visible labels; empty `alt=""` for decorative images.
+- **Competitor positioning check (`Persuade` surfaces):** when real domain peers exist or
+  are named, benchmark hero headlines, subheads, and SEO `<title>` / meta descriptions
+  against them to cut category clichés, empty jargon, unverified superlatives, and
+  back-to-back keyword repetition across consecutive sections.
+- **States, register & bilingual i18n:** loading copy names the real operation (never fake
+  progress); success is brief; keep one consistent voice register per page (no casual slang
+  colliding with stiff bureaucratic phrasing); retain established community/domain
+  loanwords rather than forcing stiff literal translations; honor target-locale orthography
+  and typography rules (e.g. ampersand avoidance, prose-only loanword italics while keeping
+  headings/nav/footer/buttons upright); keep one single source of truth in i18n dictionaries
+  (no drifting inline locale strings); write complete translatable sentences (never
+  concatenated fragments); align screen-reader accessible names with visible labels; empty
+  `alt=""` for decorative images.
 
 ---
 
@@ -121,8 +134,11 @@ Adaptation means **rethinking the experience for the target context**, not scali
   `@media (hover: hover)` vs `(hover: none)` — **never hide core functionality behind hover**.
 - **Safe areas & notches:** `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
   and `env(safe-area-inset-*)` with `max(1rem, env(safe-area-inset-bottom))`.
-- **Responsive media:** `srcset` width descriptors + `sizes` for resolution switching;
-  `<picture>` for art-direction crops.
+- **Responsive media & prose tables:** `srcset` width descriptors + `sizes` for resolution
+  switching; `<picture>` for art-direction crops. Preserve fixed-ratio thumbnails/cards
+  (e.g. `16:9`) across desktop and mobile without `aspect-auto` or `max-h` clamps slicing
+  edges; wrap Markdown/prose tables in horizontally scrollable containers so narrow (`360px`)
+  viewports never overflow.
 - **Context patterns:** Desktop → multi-column, persistent nav, hover hints, keyboard
   shortcuts, max-width caps (don't stretch to 4K). Tablet → 2-column / master-detail,
   hybrid touch+pointer, orientation-aware. Print → hide nav/chrome, expand URLs, logical

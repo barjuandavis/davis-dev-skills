@@ -17,8 +17,10 @@ AREA YOU OWN (files/dir/surface — do not touch anything outside it):
   # (one local DB/full-gate at a time; one agent per shared CMS canvas).
 
 SHARED-PATTERN LOCK / ACTIVE OVERRIDES:
-  <Conventions/classes/tokens to reuse; plus any in-session human overrides verbatim.
-   If resuming a dirty tree, state: "Do NOT trust partial edits already in the tree.">
+  <Conventions/classes/tokens to reuse; pinned visual references (URLs, screenshots, or
+   sibling-product UI); locked copy/punctuation/typography bans; plus any in-session human
+   overrides verbatim. If resuming a dirty tree, state: "Do NOT trust partial edits already
+   in the tree.">
 
 CODE DISCIPLINE: apply the ponytail skill (laziest working solution; never shortcut UX).
   # Omit for read-only recon/review jobs. For frontend/native UI work or reviewer_ux jobs,

@@ -81,7 +81,11 @@ Split every verify into **two lanes**:
   baseline to catch collateral damage. Keep a ledger of known-intentional deviations and
   prune it after release.
 - **Standing invariants:** scan every surface for banned strings, placeholder leakage
-  (`Lorem ipsum`, unrendered `{tokens}`), and required tokens on every run.
+  (`Lorem ipsum`, unrendered `{tokens}`), and required tokens on every run. Once the human
+  locks recurring copy, typography, or technical-SEO bans (e.g. forbidden punctuation,
+  duplicate `<title>` brand suffixes, disallowed font bundles, canonical/`hreflang`/OG
+  asset presence), promote them into the project's mechanical build/check script so they
+  gate every future commit automatically.
 
 **Extend Step 3 beyond git commits:**
 - **CMS publishes (`profile: cms`):** run a **co-traveller check** (confirm no unintended

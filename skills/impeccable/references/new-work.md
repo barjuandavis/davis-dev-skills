@@ -137,15 +137,31 @@ engineering contracts, confirm an alternate filename such as `UI-DESIGN.md`).
 Before coding a new surface or redesign, write a compact (~150-word) **Direction Contract**
 (kept in a spec/brief — **never** leaked into shipped HTML comments, DOM, or bundles):
 - **THESIS:** the one idea this surface owns and the category template it refuses.
+- **REFERENCES:** pinned reference sites, screenshots, or sibling-product UI traits that
+  must survive future audit/polish passes (or `none`).
 - **OWN-WORLD:** palette and component language recognizable even with content removed.
 - **STORY:** what the visitor understands, believes, and does.
-- **FIRST VIEWPORT:** exact composition, scale, and where the working primary action sits.
+- **FIRST VIEWPORT:** exact composition, scale (`min-height: clamp(..., 100svh, ...)` when
+  fullscreen so mobile URL bars don't jump), and where the working primary action sits.
 - **SIGNATURE MOVE:** the one authored visual/interaction/motion moment.
+- **INNER-PAGE PARITY:** how shared heroes, pacing, and closing anchors carry the same
+  visual world onto secondary pages (About, articles, guides, contact, settings).
 
 Then load `references/craft-floor.md` and build with full commitment:
 - First viewport is a thesis, not a generic header; prove with real/labeled-synthetic data.
 - Author real content/copy/assets — never substitute glass, gradients, or icon tiles for
   missing substance.
+- **Multi-variant HTML exploration:** when comparing 2–3 visual directions or interactive
+  hero patterns, ship standalone zero-server HTML files behind a single **Comparison
+  Launcher (`index.html`)** with variant tabs, Desktop/Tablet/Mobile (`390px`) viewport
+  toggles, motion replay, an optional theme toggle (if multi-theme), and a live token
+  drawer.
+- **CMS-safe bespoke layouts:** when migrating a bespoke editorial/guide layout to
+  Markdown or a headless CMS, parse structured content at build time with a graceful
+  plain-prose fallback rather than hardcoding copy in code or flattening the design.
+- **Social, OG & thumbnail graphics:** measure exact platform crop bands and avatar safe
+  zones first, embed verbatim official brand marks, reuse the site's exact typography and
+  anti-slop rules, and prefer a repeatable generator script over one-off manual exports.
 - Pace the scroll (vary density and quiet inside one spacing rhythm; real closing anchor).
 - Verify rendered desktop + mobile breakpoints (and interactive states) in one batched
   pass, then run independent Layer 1 **`review`** (`roles.reviewer_ux`) before presenting

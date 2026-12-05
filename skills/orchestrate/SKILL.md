@@ -130,9 +130,16 @@ Pick per content (they compose):
 2. **Visuals → HTML file:** self-contained interactive HTML mock showing real states
    (default/hover/selected/empty/error) and options side-by-side when design choices
    exist. Implement against the HTML, not prose.
-   - Storage follows `prototype_storage`: `scratch` (gitignored until approved) or
-     `committed` (e.g. `docs/specs/` or a noindex preview route so the human can inspect
-     on desktop/phone and link from tracker issues).
+   - **Multi-variant launcher:** when building 2+ visual directions, wrap standalone
+     zero-server HTML variants behind a single **Comparison Launcher (`index.html`)** with
+     variant tabs, Desktop/Tablet/Mobile (`390px`) viewport toggles, motion replay, and an
+     optional theme switcher (if multi-theme).
+   - **Storage & lifecycle:** follows `prototype_storage` (`scratch` gitignored until
+     approved, or `committed` e.g. `docs/specs/` / noindex preview route for desktop/phone
+     review and tracker linking). Copy accepted worktree prototypes into the primary
+     checkout's `prototype_storage` immediately upon delegate return so none stay stranded
+     in worktrees, and **ask before deleting** prototype folders after porting (the human
+     may still need them for stakeholder demos).
 3. **Logic → runnable CLI script:** small script exercising transitions and edge cases.
 
 ## 7. How this composes with the loop

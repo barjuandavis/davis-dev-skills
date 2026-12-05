@@ -20,7 +20,10 @@ honest exercise (no token-hungry 20-screenshot sweeps when 1 targeted check prov
   known-good state to catch collateral damage from shared components. Track intentional
   deviations in a ledger and prune after release.
 - **Standing invariants:** scan every surface for banned strings, placeholder leakage
-  (`Lorem ipsum`, `{token}`), and required design tokens.
+  (`Lorem ipsum`, `{token}`), and required design tokens. Promote human-locked copy,
+  typography, and technical-SEO bans (forbidden punctuation, duplicate `<title>` suffixes,
+  unwanted font bundles, canonical/`hreflang`/OG asset presence) into automated build
+  checks whenever a repo has a build gate.
 - **Aesthetics are human:** visual taste is judged by `human_reviewer` via **`review`**
   on a real render/preview, never by brittle pixel diffs.
 
@@ -34,9 +37,12 @@ honest exercise (no token-hungry 20-screenshot sweeps when 1 targeted check prov
   auth, A/B experiments, or headers, test **all three**: cold SSR load, prerendered page
   load, and client-side SPA navigation — **with cookies already set** (prerendered vs SSR
   cookie mismatches easily slip past unit tests).
-- **OS & accessibility media queries:** for animations, carousels, or themes, test both
-  default and `prefers-reduced-motion: reduce` (plus day/night themes) — default headless
-  Chrome hides reduced-motion breakages on Windows/macOS.
+- **OS, theme & media-fit checks:** for animations, carousels, or themed surfaces, test
+  default and `prefers-reduced-motion: reduce`, plus every shipped theme and contrasting
+  surface band (verifying floating chrome, focus rings, and partner/brand marks stay
+  legible on every surface) — default headless Chrome hides reduced-motion breakages on
+  Windows/macOS. On pages with thumbnails or prose tables, confirm fixed-ratio media isn't
+  clipped on desktop and tables scroll cleanly at `360px`.
 - **Interactive UI:** perform the real gesture (click, submit, drag, sort, filter) and
   observe state change.
 - **API / CLI / query / migration:** call with realistic input + one validation/edge

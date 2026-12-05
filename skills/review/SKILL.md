@@ -32,10 +32,15 @@ raw diff and spec — never feeding the builder's self-justification into the re
    conditions, auth/permission boundaries, regressions, data-loss hazards, and spec drift.
 2. **Design & UX copy review (`roles.reviewer_ux`, for user-facing changes):**
    - Visual/layout/accessibility critique using **`impeccable`** (`critique` / `audit`
-     rubrics and craft-floor checks: contrast, empty states, light/dark themes, overflow,
-     keyboard/focus, anti-slop bans, and native platform conformance when applicable).
-   - **Two-way copy check** (apply **`impeccable`** `clarify` principles): new wording is
-     PRESENT *and* old/banned wording is ABSENT across every touched surface.
+     rubrics and craft-floor checks: contrast across every shipped surface/theme, empty
+     states, media crop & overflow, keyboard/focus, anti-slop bans, inner-page parity, and
+     native platform conformance when applicable). Read any **pinned visual references**
+     first so review never reverts human-approved reference DNA. **Always trigger
+     `impeccable` `audit` after framework migrations or HTML-prototype-to-code ports.**
+   - **Two-way copy & prop check** (apply **`impeccable`** `clarify` principles): new
+     wording is PRESENT *and* old/banned wording (including project-locked punctuation or
+     typography bans) is ABSENT across every touched surface, and real-world props
+     (partner marks, community channels, handles, links) are verified rather than invented.
 3. **Non-code deliverables** (client decks, spreadsheets, SoWs): run a read-only critique
    checking arithmetic, primary-source grounding, internal-note leakage, and format fit.
 

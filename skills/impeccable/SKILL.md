@@ -28,9 +28,12 @@ a deep grasp of what the product and its users need, and zero generic AI slop.
 - **Finish the job.** No hedging or shortcuts: deliver complete states (default, hover,
   focus, active, disabled, loading, error, empty) and real copy, leaving out only assets
   the human must supply.
-- **Scale ambition to the surface's mode.** `Persuade` and `Experience` earn bold,
-  distinct work with a clear POV. `Operate` and `Read` show ambition through precision,
-  restraint, and earned familiarity.
+- **Scale ambition to the surface's mode — and keep site-wide parity.** `Persuade` and
+  `Experience` earn bold, distinct work with a clear POV. `Operate` and `Read` show
+  ambition through precision, restraint, and earned familiarity. Carry the established
+  visual system, pacing, and motion language across **inner pages** (About, articles,
+  case studies, contact, settings) — never build a high-craft homepage paired with flat,
+  generic subpages.
 - **Verify by looking at the rendered result** at the sizes it ships at (desktop, mobile,
   and native device classes when applicable). Batch fixes: inspect once, fix what one
   look reveals, then verify once — never burn tokens on one-tweak screenshot loops (see
@@ -52,9 +55,15 @@ a deep grasp of what the product and its users need, and zero generic AI slop.
 
 ## How to design
 
-- **The brief wins.** Honor pinned aesthetics, eras, materials, fonts, and palettes even
-  when they conflict with a default warning. Redirecting a clear brief toward your own
-  taste is failure.
+- **The brief wins (Reference Lock).** Honor pinned aesthetics, eras, materials, fonts,
+  palettes, and user-supplied visual references (reference sites, screenshots, or
+  sibling-product UI) even when they conflict with a soft default warning — only explicit
+  **BAN** lines override. Redirecting a clear brief toward your own taste, or stripping
+  pinned reference traits during a later audit without asking, is failure.
+- **Keep assets and product props authentic.** Never invent brand/partner logos as rough
+  hand-drawn SVGs, fabricate community channels/handles, or substitute flat mock charts
+  when real brand assets, verified identifiers, or sibling-product UI can be sourced or
+  requested from the human.
 - **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity,
   behavior, copy, and everything outside scope — ask before replacing factual claims.
   Redesign keeps product truth, function, and constraints, but treats the old look as

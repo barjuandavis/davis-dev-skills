@@ -87,10 +87,12 @@ debt; give them in full.)
 ## When NOT to be lazy
 
 Never simplify away:
-- **User-facing UX & interaction design:** never ship a `"lazy"` UI shortcut instead of
-  doing the design/options pass properly (hold the **`impeccable`** craft floor) — if
+- **User-facing UX & interaction design (site-wide):** never ship a `"lazy"` UI shortcut
+  instead of doing the design/options pass properly (hold the **`impeccable`** craft floor
+  across **both** primary landing surfaces and inner pages like About, articles/guides,
+  contact, and settings — never pair a crafted homepage with generic boxed subpages). If
   there isn't time now, **queue it properly** as a tracked issue or HTML mock instead of
-  cramming in a hacky dialog.
+  cramming in a hacky dialog or flat fallback page.
 - **Input validation at trust boundaries, data-loss guards, security, accessibility
   basics, or anything explicitly requested.** If the human insists on the full version,
   build it without re-arguing.

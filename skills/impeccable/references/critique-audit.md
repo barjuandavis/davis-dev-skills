@@ -19,6 +19,10 @@ for native audit dimensions and platform slop tests.
   self-justification into the critic. If mechanical checks (linter, axe, upstream detector)
   also run, complete the visual/UX design assessment *before* reading deterministic outputs
   so they don't anchor judgment.
+- **Honor pinned references:** read any pinned visual references (`PRODUCT.md`, `DESIGN.md`,
+  Direction Contract, or prior brief) *before* scoring. Separate hard craft-floor bans and
+  WCAG failures from soft aesthetic defaults so critique never strips user-chosen
+  reference DNA.
 - **Stop any temporary local server** you started for inspection before reporting, unless
   the human asked to keep it running.
 
@@ -101,15 +105,17 @@ Deliver the full report directly in chat first:
 
 Code-level and rendered diagnostic across **5 measurable dimensions** (0–4 each, total `/20`).
 Native platforms (`ios` / `android` / `adaptive`) use the native 5-dimension rubric in
-`references/native.md`.
+`references/native.md`. **Always run `audit` after framework migrations or
+HTML-prototype-to-framework ports** before the first commit — ports systematically drop
+focus rings, ARIA keyboard support, skip links, contrast tokens, and `Read`-mode layouts.
 
 ### Web dimensions (0–4 each)
-1. **Accessibility (A11y):** contrast (<4.5:1 body / <3:1 large or controls), `prefers-reduced-motion` (intentional alternative — flag blanket `0.01ms` kills that erase state feedback), ARIA roles/labels/states, keyboard order & visible focus, semantic HTML/headings/landmarks, meaningful alt text, form labels & accessible errors.
+1. **Accessibility (A11y):** contrast (<4.5:1 body / <3:1 large or controls), `prefers-reduced-motion` (intentional alternative — flag blanket `0.01ms` kills that erase state feedback), ARIA roles/labels/states (including full keyboard support on `tablist`), keyboard order & visible focus (never `focus:outline-none` without replacement), semantic HTML/clean heading outlines (no `<h2>` in footers or hidden confirmation blocks), landmarks & skip links, meaningful alt text, form labels & accessible errors.
 2. **Performance:** layout thrashing (interleaved DOM reads/writes), expensive layout-property animations or unbounded blur/filter/shadow, missing image lazy-loading/sizing, `will-change` overuse at rest, bundle bloat, unnecessary re-renders.
-3. **Theming:** hard-coded colors bypassing design tokens, broken/untested dark mode or poor dark contrast, inconsistent token usage, non-updating theme switches.
-4. **Responsive Design:** fixed widths breaking narrow viewports, touch targets (<44×44px; WCAG 2.5.8 AA floor 24×24 CSS px with spacing exception), **broken touch interactions** (mouse-only drag handlers, missing `touch-action`, stuck drag state on `pointercancel`/`lostpointercapture`/`blur`), horizontal overflow, 200% text scaling breakage, missing breakpoints.
+3. **Theming:** hard-coded colors bypassing design tokens, broken/untested themes or poor contrast across any shipped surface polarity, inconsistent token usage, non-updating theme switches.
+4. **Responsive Design:** fixed widths breaking narrow viewports, touch targets (<44×44px; WCAG 2.5.8 AA floor 24×24 CSS px with spacing exception), **broken touch interactions** (mouse-only drag handlers, missing `touch-action`, stuck drag state on `pointercancel`/`lostpointercapture`/`blur`), horizontal overflow (including Markdown prose tables at 360px), fixed-ratio media clipping, 200% text scaling breakage, missing breakpoints.
    - **RTL check** (only on pages declaring `dir="rtl"`, plus note RTL-script `lang` missing `dir`): flag rendered defects from physical properties (`margin-left`, `padding-right`, `left`/`right` — note `left:50%; transform:translateX(-50%)` is direction-agnostic and valid) or unflipped directional arrows/chevrons. Reduce Responsive score by 1 for pervasive rendered RTL failures.
-5. **Implementation Integrity (CRITICAL):** repeated shortcuts, design-system drift, craft-floor bans violated, decorative/misleading content, or generic category-interchangeable structure.
+5. **Implementation Integrity (CRITICAL):** repeated shortcuts, design-system drift, craft-floor bans violated, inner-page drop-off (crafted homepage paired with flat/boxed subpages), cross-section content duplication, duplicate `<title>` brand suffixes, inline hardcoded copy drifting from i18n dictionaries, decorative/misleading content, or generic category-interchangeable structure.
 
 ### Audit Health Score bands (`/20`)
 - **18–20 Excellent** · **14–17 Good** · **10–13 Acceptable** · **6–9 Poor** · **0–5 Critical**

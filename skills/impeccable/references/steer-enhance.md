@@ -67,8 +67,11 @@ brand identity, route through `references/new-work.md` instead. Hand off to `pol
 - **Mode dosage:** `Persuade/Experience` can let color own whole regions; `Operate/Read`
   spends accent color sparingly on action, selection, status, and wayfinding.
 - **Rules:** tint secondary text on colored surfaces from that surface/foreground hue (never
-  washed-out gray); compose dark mode explicitly (never mechanically invert light mode);
-  never communicate status or data by color alone (pair with text, shape, icon, or pattern).
+  washed-out gray); compose alternate themes explicitly (never mechanically invert); when a
+  layout alternates contrasting or inverted surface bands, scope `:focus-visible` contrast
+  tokens per surface and ensure raster/monochrome partner marks stay legible on every
+  shipped surface polarity; never communicate status or data by color alone (pair with
+  text, shape, icon, or pattern).
 - **Verify contrast:** body text ≥ 4.5:1, large text ≥ 3:1, controls/icons/focus ≥ 3:1 in
   all states and themes.
 
@@ -116,6 +119,12 @@ brand identity, route through `references/new-work.md` instead. Hand off to `pol
   under a pointer near the edge and flickers). Keep the wrapper stationary and transform a
   child (`.card:hover .card-surface { transform: translateY(-2px); }`). Put optional hover
   `transition-delay` on `:hover` only so leaving is instant.
+- **Interactive ambient backgrounds (when briefed):** if a hero or stage uses a
+  cursor-reactive (`onhover`) 2D `<canvas>` or procedural pattern, cap `dpr <= 2`, place a
+  legibility veil behind headlines/CTAs so geometry never bleeds through text, read colors
+  live from CSS custom properties (so theme changes sync automatically), pause offscreen
+  via `IntersectionObserver` + `document.hidden`, and render a calm static frame under
+  `prefers-reduced-motion: reduce`.
 - **Runtime & accessibility:** keep content visible by default (no JS-failure blank pages);
   avoid casually animating layout properties (`width`, `height`, `top`, `left`, margins);
   bound blur/filter/shadow regions; use `will-change` only during active animation; stop
